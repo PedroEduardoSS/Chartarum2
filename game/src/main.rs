@@ -77,7 +77,7 @@ impl Game {
         let npc_sprites = load_sprites(rl, thread, &npcs);
         let player = Player::new(rl, thread);
 
-        let spawn = Vector2::new(1200.0, 1180.0);
+        let spawn = Vector2::new(1180.0, 770.0);
 
         Game {
             player,
@@ -446,305 +446,7 @@ impl Game {
     }
 
     fn draw_village(&self, d: &mut impl RaylibDraw) {
-        let cam = self.camera;
-        let time = self.time;
-        d.draw_rectangle(0, 0, SCREEN_W, SCREEN_H, rgb(52, 146, 82));
-
-        // chao em blocos de 64 px, com pequenos pixels de grama
-        let tile = 64.0;
-        let tx0 = ((cam.x - SCREEN_W as f32 / 2.0) / tile).floor() as i32 - 1;
-        let tx1 = ((cam.x + SCREEN_W as f32 / 2.0) / tile).ceil() as i32 + 1;
-        let ty0 = ((cam.y - SCREEN_H as f32 / 2.0) / tile).floor() as i32 - 1;
-        let ty1 = ((cam.y + SCREEN_H as f32 / 2.0) / tile).ceil() as i32 + 1;
-        for ty in ty0..=ty1 {
-            for tx in tx0..=tx1 {
-                let p = to_screen(Vector2::new(tx as f32 * tile, ty as f32 * tile), cam);
-                let base = if (tx + ty) & 1 == 0 {
-                    rgb(60, 160, 88)
-                } else {
-                    rgb(52, 148, 80)
-                };
-                d.draw_rectangle(p.x as i32, p.y as i32, 65, 65, base);
-                for k in 0..3u32 {
-                    let hx = hash01((tx * 97 + ty * 53).wrapping_add(k as i32 * 13) as u32, 41);
-                    let hy = hash01((tx * 31 + ty * 71).wrapping_add(k as i32 * 29) as u32, 73);
-                    let c = if k % 2 == 0 {
-                        rgb(76, 180, 98)
-                    } else {
-                        rgb(42, 128, 72)
-                    };
-                    d.draw_rectangle(
-                        p.x as i32 + (hx * 56.0) as i32,
-                        p.y as i32 + (hy * 56.0) as i32,
-                        4,
-                        4,
-                        c,
-                    );
-                }
-            }
-        }
-
-        for i in 0..700u32 {
-            let x = hash01(i, 11) * self.village.width;
-            let y = hash01(i, 23) * self.village.height;
-            let sp = to_screen(Vector2::new(x, y), cam);
-            if sp.x > -10.0
-                && sp.x < SCREEN_W as f32 + 10.0
-                && sp.y > -10.0
-                && sp.y < SCREEN_H as f32 + 10.0
-            {
-                let color = if i % 7 == 0 {
-                    rgb(128, 218, 108)
-                } else if i % 5 == 0 {
-                    rgb(38, 124, 70)
-                } else {
-                    rgb(74, 182, 92)
-                };
-                d.draw_rectangle(sp.x as i32, sp.y as i32, 2, 6, color);
-            }
-        }
-
-        // flores espalhadas pela grama
-        for i in 0..140u32 {
-            let fx = hash01(i, 211) * self.village.width;
-            let fy = hash01(i, 307) * self.village.height;
-            let dx = fx - 1200.0;
-            let dy = fy - 900.0;
-            if dx * dx + dy * dy < 330.0 * 330.0
-                || (fy > 960.0 && fy < 1120.0)
-                || (fx > 1140.0 && fx < 1300.0)
-            {
-                continue;
-            }
-            let sp = to_screen(Vector2::new(fx, fy), cam);
-            if sp.x < -10.0
-                || sp.x > SCREEN_W as f32 + 10.0
-                || sp.y < -10.0
-                || sp.y > SCREEN_H as f32 + 10.0
-            {
-                continue;
-            }
-            let petal = match i % 4 {
-                0 => rgb(255, 92, 142),
-                1 => rgb(255, 212, 72),
-                2 => rgb(128, 198, 255),
-                _ => rgb(238, 128, 255),
-            };
-            d.draw_rectangle(sp.x as i32 + 1, sp.y as i32 - 3, 2, 4, rgb(44, 134, 68));
-            d.draw_rectangle(sp.x as i32, sp.y as i32, 5, 5, petal);
-            d.draw_rectangle(sp.x as i32 + 1, sp.y as i32 + 1, 3, 3, rgb(255, 246, 180));
-        }
-
-        // estradas de terra com pedras quadradas
-        let roads = [
-            Rectangle::new(0.0, 980.0, 2400.0, 120.0),
-            Rectangle::new(1160.0, 0.0, 120.0, 1800.0),
-        ];
-        for r in roads {
-            draw_world_rect(
-                d,
-                cam,
-                Rectangle::new(r.x - 6.0, r.y - 6.0, r.width + 12.0, r.height + 12.0),
-                rgb(96, 74, 48),
-            );
-            draw_world_rect(d, cam, r, rgb(214, 178, 112));
-        }
-
-        let mut gx = 0;
-        while gx < 2400 {
-            for gy in [988, 1018, 1048] {
-                let p = to_screen(Vector2::new(gx as f32, gy as f32), cam);
-                if p.x > -40.0 && p.x < SCREEN_W as f32 + 40.0 {
-                    d.draw_rectangle(p.x as i32, p.y as i32, 28, 24, rgb(226, 192, 130));
-                    d.draw_rectangle(p.x as i32 + 2, p.y as i32 + 2, 8, 4, rgb(246, 220, 164));
-                }
-            }
-            gx += 32;
-        }
-        let mut gy = 0;
-        while gy < 1800 {
-            for gx in [1168, 1198, 1228] {
-                let p = to_screen(Vector2::new(gx as f32, gy as f32), cam);
-                if p.y > -40.0 && p.y < SCREEN_H as f32 + 40.0 {
-                    d.draw_rectangle(p.x as i32, p.y as i32, 24, 26, rgb(226, 192, 130));
-                    d.draw_rectangle(p.x as i32 + 2, p.y as i32 + 2, 6, 4, rgb(246, 220, 164));
-                }
-            }
-            gy += 28;
-        }
-
-        for b in &self.village.buildings {
-            let path = Rectangle::new(b.door.x - 14.0, b.door.y - 6.0, b.door.width + 28.0, 96.0);
-            draw_world_rect(
-                d,
-                cam,
-                Rectangle::new(
-                    path.x - 5.0,
-                    path.y - 5.0,
-                    path.width + 10.0,
-                    path.height + 10.0,
-                ),
-                rgb(96, 74, 48),
-            );
-            draw_world_rect(d, cam, path, rgb(202, 166, 106));
-            for k in 0..3 {
-                let p = to_screen(
-                    Vector2::new(path.x + 10.0, path.y + 10.0 + k as f32 * 26.0),
-                    cam,
-                );
-                d.draw_rectangle(p.x as i32, p.y as i32, 40, 12, rgb(232, 202, 148));
-            }
-        }
-
-        // praca central
-        let pc = to_screen(Vector2::new(1200.0, 900.0), cam);
-        d.draw_circle(pc.x as i32, pc.y as i32, 306.0, rgb(84, 70, 54));
-        d.draw_circle(pc.x as i32, pc.y as i32, 298.0, rgb(210, 190, 148));
-        d.draw_circle(pc.x as i32, pc.y as i32, 276.0, rgb(226, 206, 162));
-        d.draw_circle(pc.x as i32, pc.y as i32, 166.0, rgb(202, 182, 142));
-        for i in 0..8 {
-            let a = i as f32 * 0.785398;
-            d.draw_line(
-                pc.x as i32,
-                pc.y as i32,
-                (pc.x + a.cos() * 280.0) as i32,
-                (pc.y + a.sin() * 280.0) as i32,
-                Color::new(150, 124, 86, 110),
-            );
-        }
-        for i in 0..12 {
-            let a = i as f32 * 0.523599;
-            let bx = pc.x + a.cos() * 288.0;
-            let by = pc.y + a.sin() * 288.0;
-            d.draw_rectangle(bx as i32 - 4, by as i32 - 3, 8, 6, rgb(238, 214, 168));
-        }
-
-        for (i, b) in self.village.buildings.iter().enumerate() {
-            draw_building(d, cam, b, self.near_door == Some(i), time);
-        }
-
-        // fonte com agua vibrante e brilhos
-        let fc = to_screen(Vector2::new(1200.0, 900.0), cam);
-        d.draw_circle(fc.x as i32, fc.y as i32, 82.0, rgb(40, 52, 60));
-        d.draw_circle(fc.x as i32, fc.y as i32, 74.0, rgb(128, 142, 152));
-        d.draw_circle(fc.x as i32, fc.y as i32, 64.0, rgb(46, 166, 214));
-        d.draw_circle(fc.x as i32, fc.y as i32, 56.0, rgb(72, 196, 236));
-        d.draw_circle(fc.x as i32, fc.y as i32, 44.0, rgb(116, 222, 246));
-        d.draw_rectangle(
-            fc.x as i32 - 6,
-            fc.y as i32 - 78,
-            12,
-            60,
-            rgb(140, 156, 168),
-        );
-        d.draw_rectangle(
-            fc.x as i32 - 10,
-            fc.y as i32 - 86,
-            20,
-            10,
-            rgb(166, 180, 190),
-        );
-        d.draw_rectangle(fc.x as i32 - 3, fc.y as i32 - 90, 6, 14, rgb(196, 248, 255));
-        for k in 0..5 {
-            let a = time * (1.2 + k as f32 * 0.17) + k as f32 * 1.7;
-            let rr = 24.0 + k as f32 * 9.0;
-            let fx = fc.x as i32 + (a.cos() * rr) as i32;
-            let fy = fc.y as i32 + (a.sin() * rr * 0.5) as i32 - 8;
-            let alpha = (140.0 + 80.0 * (a * 2.0).sin()) as u8;
-            d.draw_rectangle(fx, fy, 4, 4, Color::new(190, 246, 255, alpha));
-        }
-
-        // arvores em blocos de pixels
-        for (idx, (p, radius)) in self.village.trees.iter().enumerate() {
-            let sp = to_screen(*p, cam);
-            if sp.x < -180.0
-                || sp.x > SCREEN_W as f32 + 180.0
-                || sp.y < -220.0
-                || sp.y > SCREEN_H as f32 + 160.0
-            {
-                continue;
-            }
-            let x = sp.x as i32;
-            let y = sp.y as i32;
-            let r = *radius as i32;
-            let cw = r * 2;
-            d.draw_rectangle(x - cw / 2 + 10, y + 2, cw, 12, Color::new(0, 0, 0, 60));
-            d.draw_rectangle(x - 10, y - 28, 20, 34, rgb(64, 42, 28));
-            d.draw_rectangle(x - 6, y - 24, 5, 26, rgb(118, 78, 46));
-            d.draw_rectangle(x - cw / 2 - 6, y - 60 - r, cw + 12, r + 34, rgb(18, 76, 44));
-            d.draw_rectangle(x - cw / 2, y - 54 - r, cw, r + 24, rgb(30, 128, 68));
-            d.draw_rectangle(
-                x - cw / 2 + 8,
-                y - 66 - r,
-                cw - 16,
-                r + 14,
-                rgb(48, 168, 84),
-            );
-            d.draw_rectangle(x - cw / 2 + 18, y - 76 - r, cw - 36, r, rgb(86, 208, 98));
-            d.draw_rectangle(x - cw / 2 + 12, y - 70 - r, 10, 10, rgb(132, 236, 116));
-            d.draw_rectangle(x + cw / 2 - 26, y - 48 - r, 8, 8, rgb(64, 184, 92));
-            if idx % 3 == 0 {
-                d.draw_rectangle(x - 10, y - 48 - r, 5, 5, rgb(246, 78, 74));
-                d.draw_rectangle(x + 14, y - 60 - r, 5, 5, rgb(246, 78, 74));
-            }
-        }
-
-        // postes de luz com brilho pulsante
-        let lamps = [
-            (1110.0, 700.0),
-            (1300.0, 700.0),
-            (1110.0, 1100.0),
-            (1300.0, 1100.0),
-            (600.0, 980.0),
-            (1800.0, 980.0),
-        ];
-        for (i, (lx, ly)) in lamps.iter().enumerate() {
-            let sp = to_screen(Vector2::new(*lx, *ly), cam);
-            let pulse = 0.75 + 0.25 * (time * 3.0 + i as f32).sin();
-            d.draw_circle(
-                sp.x as i32,
-                sp.y as i32 - 38,
-                34.0,
-                Color::new(255, 208, 96, (30.0 * pulse) as u8),
-            );
-            d.draw_circle(
-                sp.x as i32,
-                sp.y as i32 - 38,
-                18.0,
-                Color::new(255, 224, 120, (48.0 * pulse) as u8),
-            );
-            d.draw_rectangle(sp.x as i32 - 4, sp.y as i32 - 36, 8, 42, rgb(38, 32, 28));
-            d.draw_rectangle(sp.x as i32 - 10, sp.y as i32 - 46, 20, 18, rgb(40, 34, 30));
-            d.draw_rectangle(
-                sp.x as i32 - 7,
-                sp.y as i32 - 43,
-                14,
-                10,
-                rgb(255, 220, 110),
-            );
-            d.draw_rectangle(sp.x as i32 - 3, sp.y as i32 - 42, 5, 5, rgb(255, 250, 190));
-        }
-
-        // borboletas coloridas sobre a praca
-        for k in 0..8 {
-            let a = time * 0.7 + k as f32 * 1.7;
-            let bx = 1200.0 + (a * 1.3).cos() * (200.0 + k as f32 * 9.0);
-            let by = 900.0 + (a * 0.9).sin() * (120.0 + k as f32 * 7.0) - 40.0;
-            let sp = to_screen(Vector2::new(bx, by), cam);
-            if sp.x < 0.0 || sp.x > SCREEN_W as f32 || sp.y < 0.0 || sp.y > SCREEN_H as f32 {
-                continue;
-            }
-            let c = match k % 4 {
-                0 => rgb(255, 108, 156),
-                1 => rgb(255, 214, 92),
-                2 => rgb(128, 204, 255),
-                _ => rgb(236, 140, 255),
-            };
-            d.draw_rectangle(sp.x as i32 - 4, sp.y as i32, 4, 4, c);
-            d.draw_rectangle(sp.x as i32 + 2, sp.y as i32, 4, 4, c);
-        }
-
-        self.draw_characters(d, cam);
+        draw_village_scene(self, d);
     }
 
     fn draw_interior(&self, d: &mut impl RaylibDraw, idx: usize) {
@@ -1165,9 +867,22 @@ impl Game {
             let ppos = self.player.pos;
             let proj = |p: Vector2| Vector2::new(cx + (p.x - ppos.x) * s, cy + (p.y - ppos.y) * s);
 
+            for w in &self.village.water {
+                let p = proj(Vector2::new(w.x, w.y));
+                draw_clipped_rect(
+                    d,
+                    area,
+                    Rectangle::new(p.x, p.y, w.width * s, w.height * s),
+                    rgb(48, 154, 218),
+                );
+            }
+
             let roads = [
-                Rectangle::new(0.0, 980.0, 2400.0, 120.0),
-                Rectangle::new(1160.0, 0.0, 120.0, 1800.0),
+                Rectangle::new(0.0, 790.0, 1500.0, 150.0),
+                Rectangle::new(1730.0, 790.0, 670.0, 150.0),
+                Rectangle::new(620.0, 560.0, 900.0, 250.0),
+                Rectangle::new(1110.0, 0.0, 160.0, 570.0),
+                Rectangle::new(1100.0, 930.0, 190.0, 380.0),
             ];
             for r in roads {
                 let p = proj(Vector2::new(r.x, r.y));
@@ -1175,9 +890,32 @@ impl Game {
                     d,
                     area,
                     Rectangle::new(p.x, p.y, r.width * s, r.height * s),
-                    rgb(132, 112, 70),
+                    rgb(178, 164, 136),
                 );
             }
+
+            for f in &self.village.fields {
+                let p = proj(Vector2::new(f.x, f.y));
+                draw_clipped_rect(
+                    d,
+                    area,
+                    Rectangle::new(p.x, p.y, f.width * s, f.height * s),
+                    rgb(92, 132, 58),
+                );
+            }
+
+            let bp = proj(Vector2::new(self.village.bridge.x, self.village.bridge.y));
+            draw_clipped_rect(
+                d,
+                area,
+                Rectangle::new(
+                    bp.x,
+                    bp.y,
+                    self.village.bridge.width * s,
+                    self.village.bridge.height * s,
+                ),
+                rgb(170, 156, 130),
+            );
 
             for b in &self.village.buildings {
                 let p = proj(Vector2::new(b.rect.x, b.rect.y));
@@ -1194,11 +932,6 @@ impl Game {
                 if point_in_rect(area, dp) {
                     d.draw_circle(dp.x as i32, dp.y as i32, 2.0, rgb(255, 210, 90));
                 }
-            }
-
-            let fp = proj(Vector2::new(1200.0, 900.0));
-            if point_in_rect(area, fp) {
-                d.draw_circle(fp.x as i32, fp.y as i32, 5.0, rgb(96, 216, 244));
             }
 
             for n in &self.npcs {
@@ -1320,6 +1053,734 @@ impl Game {
             rgb(160, 220, 198),
         );
     }
+}
+
+fn draw_village_scene(game: &Game, d: &mut impl RaylibDraw) {
+    let cam = game.camera;
+    let time = game.time;
+    let v = &game.village;
+
+    d.draw_rectangle(0, 0, SCREEN_W, SCREEN_H, rgb(32, 104, 58));
+
+    // Grama viva em blocos de 64 px, com tufos e pequenas flores.
+    let tile = 64.0;
+    let tx0 = ((cam.x - SCREEN_W as f32 / 2.0) / tile).floor() as i32 - 1;
+    let tx1 = ((cam.x + SCREEN_W as f32 / 2.0) / tile).ceil() as i32 + 1;
+    let ty0 = ((cam.y - SCREEN_H as f32 / 2.0) / tile).floor() as i32 - 1;
+    let ty1 = ((cam.y + SCREEN_H as f32 / 2.0) / tile).ceil() as i32 + 1;
+    for ty in ty0..=ty1 {
+        for tx in tx0..=tx1 {
+            let p = to_screen(Vector2::new(tx as f32 * tile, ty as f32 * tile), cam);
+            let base = if (tx + ty) & 1 == 0 {
+                rgb(58, 154, 81)
+            } else {
+                rgb(49, 136, 72)
+            };
+            d.draw_rectangle(p.x as i32, p.y as i32, 65, 65, base);
+            for k in 0..3u32 {
+                let hx = hash01((tx * 97 + ty * 53).wrapping_add(k as i32 * 13) as u32, 41);
+                let hy = hash01((tx * 31 + ty * 71).wrapping_add(k as i32 * 29) as u32, 73);
+                let c = if k % 2 == 0 {
+                    rgb(82, 184, 98)
+                } else {
+                    rgb(39, 122, 68)
+                };
+                d.draw_rectangle(
+                    p.x as i32 + (hx * 56.0) as i32,
+                    p.y as i32 + (hy * 56.0) as i32,
+                    4,
+                    4,
+                    c,
+                );
+            }
+        }
+    }
+
+    for i in 0..520u32 {
+        let x = hash01(i, 11) * v.width;
+        let y = hash01(i, 23) * v.height;
+        let sp = to_screen(Vector2::new(x, y), cam);
+        if sp.x > -10.0
+            && sp.x < SCREEN_W as f32 + 10.0
+            && sp.y > -10.0
+            && sp.y < SCREEN_H as f32 + 10.0
+        {
+            let color = if i % 7 == 0 {
+                rgb(130, 220, 108)
+            } else if i % 5 == 0 {
+                rgb(36, 120, 64)
+            } else {
+                rgb(76, 184, 92)
+            };
+            d.draw_rectangle(sp.x as i32, sp.y as i32, 2, 6, color);
+        }
+    }
+
+    for i in 0..150u32 {
+        let fx = hash01(i, 211) * v.width;
+        let fy = hash01(i, 307) * v.height;
+        let sp = to_screen(Vector2::new(fx, fy), cam);
+        if sp.x < -10.0
+            || sp.x > SCREEN_W as f32 + 10.0
+            || sp.y < -10.0
+            || sp.y > SCREEN_H as f32 + 10.0
+        {
+            continue;
+        }
+        let petal = match i % 4 {
+            0 => rgb(255, 92, 142),
+            1 => rgb(255, 212, 72),
+            2 => rgb(128, 198, 255),
+            _ => rgb(238, 128, 255),
+        };
+        d.draw_rectangle(sp.x as i32, sp.y as i32 - 3, 2, 5, rgb(44, 134, 68));
+        d.draw_rectangle(sp.x as i32, sp.y as i32, 6, 6, petal);
+        d.draw_rectangle(sp.x as i32 + 2, sp.y as i32 + 2, 2, 2, rgb(255, 246, 180));
+    }
+
+    draw_mountains(d, cam);
+    draw_river(d, cam, &v.water, time);
+
+    // Estradas de pedra e terra.
+    draw_cobbles(
+        d,
+        cam,
+        Rectangle::new(0.0, 790.0, 1500.0, 150.0),
+        rgb(154, 146, 128),
+        rgb(98, 90, 78),
+        0,
+    );
+    draw_cobbles(
+        d,
+        cam,
+        Rectangle::new(1730.0, 790.0, 670.0, 150.0),
+        rgb(154, 146, 128),
+        rgb(98, 90, 78),
+        3,
+    );
+    draw_cobbles(
+        d,
+        cam,
+        Rectangle::new(620.0, 560.0, 900.0, 250.0),
+        rgb(170, 158, 136),
+        rgb(112, 102, 86),
+        2,
+    );
+    draw_dirt_path(d, cam, Rectangle::new(1110.0, 0.0, 160.0, 570.0), 4);
+    draw_dirt_path(d, cam, Rectangle::new(1100.0, 930.0, 190.0, 380.0), 8);
+    draw_dirt_path(d, cam, Rectangle::new(0.0, 335.0, 760.0, 80.0), 5);
+    draw_dirt_path(d, cam, Rectangle::new(1250.0, 930.0, 200.0, 70.0), 6);
+    draw_dirt_path(d, cam, Rectangle::new(1740.0, 930.0, 260.0, 80.0), 7);
+
+    // Trilhas curtas até as portas.
+    for b in &v.buildings {
+        let path = Rectangle::new(b.door.x - 18.0, b.door.y - 4.0, b.door.width + 36.0, 88.0);
+        draw_dirt_path(d, cam, path, 9);
+    }
+
+    draw_fields(d, cam, &v.fields);
+    draw_gardens(d, cam, &v.gardens);
+    draw_bridge(d, cam, v.bridge);
+
+    // Floresta de coníferas ao redor da vila.
+    for (i, (p, r)) in v.pines.iter().enumerate() {
+        draw_pine(d, cam, *p, *r, i, time);
+    }
+    for (i, (p, r)) in v.trees.iter().enumerate() {
+        draw_tree(d, cam, *p, *r, i, time);
+    }
+
+    // Construções principais.
+    for (i, b) in v.buildings.iter().enumerate() {
+        draw_building(d, cam, b, game.near_door == Some(i), time);
+    }
+
+    // Barracas, estandartes e postes.
+    draw_stall(d, cam, 690.0, 780.0, time);
+    draw_stall(d, cam, 1010.0, 700.0, time);
+    draw_banner(d, cam, 1050.0, 590.0, rgb(176, 48, 54));
+    draw_banner(d, cam, 1440.0, 590.0, rgb(176, 48, 54));
+    draw_banner(d, cam, 970.0, 930.0, rgb(56, 124, 154));
+    draw_signpost(d, cam, 1070.0, 890.0);
+    let lamps = [
+        (740.0, 760.0),
+        (980.0, 760.0),
+        (1200.0, 760.0),
+        (1500.0, 750.0),
+        (760.0, 960.0),
+        (1380.0, 930.0),
+        (1810.0, 980.0),
+        (2050.0, 920.0),
+    ];
+    for (i, (lx, ly)) in lamps.iter().enumerate() {
+        draw_lamp(d, cam, *lx, *ly, time, i);
+    }
+
+    game.draw_characters(d, cam);
+}
+
+fn draw_mountains(d: &mut impl RaylibDraw, cam: Vector2) {
+    let rock = rgb(108, 88, 70);
+    let rock_light = rgb(146, 120, 92);
+    let rock_dark = rgb(64, 52, 44);
+    let outline = rgb(42, 34, 30);
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(1400.0, 300.0, 1000.0, 230.0),
+        rock_dark,
+    );
+    let peaks = [
+        (1550.0, 455.0, 300.0, 250.0),
+        (1790.0, 470.0, 370.0, 320.0),
+        (2020.0, 465.0, 330.0, 280.0),
+        (2250.0, 450.0, 300.0, 235.0),
+    ];
+    for (cx, by, width, height) in peaks {
+        let steps = 11;
+        for s in 0..steps {
+            let t = s as f32 / (steps - 1) as f32;
+            let w = width * (1.0 - t * 0.82);
+            let y = by - t * height;
+            let p = to_screen(Vector2::new(cx, y), cam);
+            let col = if s % 3 == 0 { rock_light } else { rock };
+            d.draw_rectangle(
+                p.x as i32 - w as i32 / 2 - 4,
+                p.y as i32,
+                w as i32 + 8,
+                28,
+                outline,
+            );
+            d.draw_rectangle(p.x as i32 - w as i32 / 2, p.y as i32 + 3, w as i32, 24, col);
+        }
+        let p = to_screen(Vector2::new(cx - width * 0.22, by - height * 0.38), cam);
+        d.draw_rectangle(p.x as i32, p.y as i32, 12, 90, rock_dark);
+        let q = to_screen(Vector2::new(cx + width * 0.18, by - height * 0.5), cam);
+        d.draw_rectangle(q.x as i32, q.y as i32, 9, 70, rock_light);
+    }
+    // Entrada da caverna na montanha.
+    let cave = to_screen(Vector2::new(2010.0, 430.0), cam);
+    d.draw_circle(cave.x as i32, cave.y as i32, 48.0, outline);
+    d.draw_rectangle(cave.x as i32 - 48, cave.y as i32, 96, 70, outline);
+    d.draw_circle(cave.x as i32, cave.y as i32, 38.0, rgb(28, 24, 24));
+    d.draw_rectangle(cave.x as i32 - 38, cave.y as i32, 76, 70, rgb(28, 24, 24));
+    d.draw_rectangle(cave.x as i32 - 50, cave.y as i32 - 28, 12, 96, rock_light);
+    d.draw_rectangle(cave.x as i32 + 38, cave.y as i32 - 28, 12, 96, rock_light);
+}
+
+fn draw_river(d: &mut impl RaylibDraw, cam: Vector2, water: &[Rectangle], time: f32) {
+    for w in water {
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(w.x - 14.0, w.y - 6.0, w.width + 28.0, w.height + 12.0),
+            rgb(92, 78, 54),
+        );
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(w.x - 8.0, w.y - 4.0, w.width + 16.0, w.height + 8.0),
+            rgb(120, 102, 66),
+        );
+    }
+    for w in water {
+        draw_world_rect(d, cam, *w, rgb(28, 116, 180));
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(w.x + 10.0, w.y + 8.0, w.width - 20.0, w.height - 16.0),
+            rgb(40, 156, 218),
+        );
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(w.x + 24.0, w.y + 18.0, w.width - 48.0, w.height - 36.0),
+            rgb(58, 184, 232),
+        );
+    }
+    for (i, w) in water.iter().enumerate() {
+        for k in 0..4 {
+            let yy = w.y + 22.0 + k as f32 * 42.0 + (time * 20.0 + i as f32 * 11.0) % 22.0;
+            if yy < w.y + w.height - 8.0 {
+                let xx = w.x + 28.0 + ((k * 37 + i * 19) % 70) as f32;
+                let p = to_screen(Vector2::new(xx, yy), cam);
+                d.draw_rectangle(p.x as i32, p.y as i32, 42, 4, rgb(148, 232, 248));
+                d.draw_rectangle(p.x as i32 + 10, p.y as i32 + 5, 20, 3, rgb(88, 204, 240));
+            }
+        }
+    }
+    let rocks = [
+        (1665.0, 500.0),
+        (1720.0, 620.0),
+        (1580.0, 840.0),
+        (1490.0, 1000.0),
+        (1540.0, 1130.0),
+    ];
+    for (rx, ry) in rocks {
+        let p = to_screen(Vector2::new(rx, ry), cam);
+        d.draw_rectangle(p.x as i32, p.y as i32, 22, 12, rgb(92, 96, 100));
+        d.draw_rectangle(p.x as i32 + 4, p.y as i32 - 4, 14, 8, rgb(132, 136, 138));
+    }
+}
+
+fn draw_cobbles(
+    d: &mut impl RaylibDraw,
+    cam: Vector2,
+    r: Rectangle,
+    base: Color,
+    line: Color,
+    seed: i32,
+) {
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(r.x - 4.0, r.y - 4.0, r.width + 8.0, r.height + 8.0),
+        rgb(78, 66, 52),
+    );
+    draw_world_rect(d, cam, r, base);
+    let mut row = 0;
+    let mut y = r.y + 4.0;
+    while y + 12.0 < r.y + r.height - 2.0 {
+        let mut x = r.x + 4.0 + if row % 2 == 0 { 0.0 } else { 16.0 };
+        let mut col = 0;
+        while x + 28.0 < r.x + r.width - 2.0 {
+            let p = to_screen(Vector2::new(x, y), cam);
+            let tone = (row * 3 + col + seed).rem_euclid(4);
+            let c = match tone {
+                0 => vivid(base, 1.08, 10.0),
+                1 => base,
+                2 => vivid(base, 0.95, -4.0),
+                _ => vivid(base, 1.03, 4.0),
+            };
+            d.draw_rectangle(p.x as i32, p.y as i32, 28, 12, c);
+            d.draw_rectangle(p.x as i32, p.y as i32 + 11, 28, 2, line);
+            x += 32.0;
+            col += 1;
+        }
+        y += 14.0;
+        row += 1;
+    }
+}
+
+fn draw_dirt_path(d: &mut impl RaylibDraw, cam: Vector2, r: Rectangle, seed: i32) {
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(r.x - 5.0, r.y - 5.0, r.width + 10.0, r.height + 10.0),
+        rgb(96, 72, 48),
+    );
+    draw_world_rect(d, cam, r, rgb(206, 170, 108));
+    let mut row = 0;
+    let mut y = r.y + 6.0;
+    while y + 8.0 < r.y + r.height {
+        let mut x = r.x + 8.0;
+        while x + 10.0 < r.x + r.width {
+            let p = to_screen(Vector2::new(x, y), cam);
+            let c = if (row + seed).rem_euclid(3) == 0 {
+                rgb(228, 194, 132)
+            } else {
+                rgb(188, 152, 94)
+            };
+            d.draw_rectangle(p.x as i32, p.y as i32, 10, 5, c);
+            x += 34.0;
+        }
+        y += 22.0;
+        row += 1;
+    }
+}
+
+fn draw_bridge(d: &mut impl RaylibDraw, cam: Vector2, b: Rectangle) {
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(b.x - 10.0, b.y + 8.0, b.width + 20.0, b.height + 14.0),
+        Color::new(0, 0, 0, 80),
+    );
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(b.x - 8.0, b.y - 10.0, b.width + 16.0, b.height + 20.0),
+        rgb(70, 58, 48),
+    );
+    draw_world_rect(d, cam, b, rgb(154, 142, 122));
+    let mut x = b.x + 6.0;
+    let mut k = 0;
+    while x + 26.0 < b.x + b.width {
+        let p = to_screen(Vector2::new(x, b.y + 8.0), cam);
+        let c = if k % 2 == 0 {
+            rgb(178, 166, 144)
+        } else {
+            rgb(138, 128, 112)
+        };
+        d.draw_rectangle(p.x as i32, p.y as i32, 26, b.height as i32 - 16, c);
+        d.draw_rectangle(
+            p.x as i32,
+            p.y as i32 + b.height as i32 - 18,
+            26,
+            2,
+            rgb(94, 86, 74),
+        );
+        x += 30.0;
+        k += 1;
+    }
+    for (yy, col) in [
+        (b.y - 10.0, rgb(108, 94, 78)),
+        (b.y + b.height + 2.0, rgb(108, 94, 78)),
+    ] {
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(b.x - 8.0, yy, b.width + 16.0, 12.0),
+            col,
+        );
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(b.x - 8.0, yy, b.width + 16.0, 4.0),
+            rgb(176, 162, 136),
+        );
+    }
+    let mut px = b.x;
+    while px < b.x + b.width {
+        for yy in [b.y - 14.0, b.y + b.height - 2.0] {
+            draw_world_rect(d, cam, Rectangle::new(px, yy, 8.0, 24.0), rgb(96, 82, 66));
+            draw_world_rect(
+                d,
+                cam,
+                Rectangle::new(px + 2.0, yy + 2.0, 4.0, 6.0),
+                rgb(184, 168, 138),
+            );
+        }
+        px += 42.0;
+    }
+}
+
+fn draw_fields(d: &mut impl RaylibDraw, cam: Vector2, fields: &[Rectangle]) {
+    for (fi, f) in fields.iter().enumerate() {
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(f.x - 8.0, f.y - 8.0, f.width + 16.0, f.height + 16.0),
+            rgb(88, 70, 44),
+        );
+        draw_world_rect(d, cam, *f, rgb(122, 84, 50));
+        let mut row = 0;
+        let mut y = f.y + 18.0;
+        while y + 16.0 < f.y + f.height - 16.0 {
+            let p = to_screen(Vector2::new(f.x + 16.0, y), cam);
+            d.draw_rectangle(
+                p.x as i32,
+                p.y as i32,
+                f.width as i32 - 32,
+                4,
+                rgb(84, 58, 36),
+            );
+            let mut x = f.x + 28.0;
+            while x + 12.0 < f.x + f.width - 18.0 {
+                let q = to_screen(Vector2::new(x, y - 10.0), cam);
+                if fi % 2 == 0 {
+                    d.draw_rectangle(q.x as i32, q.y as i32, 3, 18, rgb(214, 174, 62));
+                    d.draw_rectangle(q.x as i32 - 2, q.y as i32, 7, 6, rgb(246, 210, 88));
+                } else {
+                    d.draw_circle(q.x as i32, q.y as i32 + 6, 7.0, rgb(86, 158, 64));
+                    d.draw_circle(q.x as i32 - 3, q.y as i32 + 4, 4.0, rgb(130, 198, 76));
+                }
+                x += 30.0;
+            }
+            y += 30.0;
+            row += 1;
+        }
+        draw_fence_rect(d, cam, *f);
+        if fi == 0 {
+            let s = to_screen(Vector2::new(f.x + f.width - 26.0, f.y + 40.0), cam);
+            d.draw_rectangle(s.x as i32, s.y as i32, 6, 44, rgb(102, 70, 38));
+            d.draw_rectangle(s.x as i32 - 14, s.y as i32 + 4, 34, 6, rgb(102, 70, 38));
+            d.draw_rectangle(s.x as i32 - 10, s.y as i32 - 8, 26, 16, rgb(212, 178, 92));
+            d.draw_rectangle(s.x as i32 - 4, s.y as i32, 14, 4, rgb(94, 60, 38));
+        }
+        let _ = row;
+    }
+}
+
+fn draw_fence_rect(d: &mut impl RaylibDraw, cam: Vector2, r: Rectangle) {
+    let post = rgb(124, 90, 52);
+    let post_light = rgb(172, 132, 78);
+    let mut x = r.x;
+    while x <= r.x + r.width {
+        for y in [r.y - 8.0, r.y + r.height - 4.0] {
+            draw_world_rect(d, cam, Rectangle::new(x, y, 7.0, 24.0), post);
+            draw_world_rect(
+                d,
+                cam,
+                Rectangle::new(x + 1.0, y + 1.0, 4.0, 5.0),
+                post_light,
+            );
+        }
+        x += 30.0;
+    }
+    let mut y = r.y;
+    while y <= r.y + r.height {
+        for x in [r.x - 8.0, r.x + r.width - 4.0] {
+            draw_world_rect(d, cam, Rectangle::new(x, y, 7.0, 24.0), post);
+            draw_world_rect(
+                d,
+                cam,
+                Rectangle::new(x + 1.0, y + 1.0, 4.0, 5.0),
+                post_light,
+            );
+        }
+        y += 30.0;
+    }
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(r.x - 8.0, r.y - 2.0, r.width + 8.0, 5.0),
+        post,
+    );
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(r.x - 8.0, r.y + r.height - 2.0, r.width + 8.0, 5.0),
+        post,
+    );
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(r.x - 8.0, r.y - 2.0, 5.0, r.height + 8.0),
+        post,
+    );
+    draw_world_rect(
+        d,
+        cam,
+        Rectangle::new(r.x + r.width - 2.0, r.y - 2.0, 5.0, r.height + 8.0),
+        post,
+    );
+}
+
+fn draw_gardens(d: &mut impl RaylibDraw, cam: Vector2, gardens: &[Rectangle]) {
+    for (gi, g) in gardens.iter().enumerate() {
+        draw_world_rect(
+            d,
+            cam,
+            Rectangle::new(g.x - 6.0, g.y - 6.0, g.width + 12.0, g.height + 12.0),
+            rgb(92, 66, 42),
+        );
+        draw_world_rect(d, cam, *g, rgb(126, 86, 50));
+        let mut y = g.y + 16.0;
+        while y + 10.0 < g.y + g.height - 10.0 {
+            let p = to_screen(Vector2::new(g.x + 12.0, y), cam);
+            d.draw_rectangle(
+                p.x as i32,
+                p.y as i32,
+                g.width as i32 - 24,
+                3,
+                rgb(88, 58, 36),
+            );
+            let mut x = g.x + 24.0;
+            while x + 10.0 < g.x + g.width - 12.0 {
+                let q = to_screen(Vector2::new(x, y - 8.0), cam);
+                let c = if (gi as i32 + (x as i32 / 20)) % 3 == 0 {
+                    rgb(255, 116, 156)
+                } else {
+                    rgb(240, 198, 82)
+                };
+                d.draw_rectangle(q.x as i32, q.y as i32, 2, 10, rgb(62, 138, 64));
+                d.draw_rectangle(q.x as i32 - 2, q.y as i32 - 2, 6, 6, c);
+                d.draw_rectangle(q.x as i32, q.y as i32, 2, 2, rgb(255, 246, 188));
+                x += 26.0;
+            }
+            y += 24.0;
+        }
+        draw_fence_rect(d, cam, *g);
+    }
+}
+
+fn draw_pine(d: &mut impl RaylibDraw, cam: Vector2, p: Vector2, r: f32, idx: usize, _time: f32) {
+    let sp = to_screen(p, cam);
+    if sp.x < -160.0
+        || sp.x > SCREEN_W as f32 + 160.0
+        || sp.y < -220.0
+        || sp.y > SCREEN_H as f32 + 160.0
+    {
+        return;
+    }
+    let x = sp.x as i32;
+    let y = sp.y as i32;
+    d.draw_rectangle(
+        x - r as i32,
+        y - 6,
+        (r as i32) * 2,
+        12,
+        Color::new(0, 0, 0, 60),
+    );
+    d.draw_rectangle(x - 5, y - 24, 10, 28, rgb(76, 48, 30));
+    d.draw_rectangle(x - 2, y - 20, 4, 20, rgb(126, 84, 50));
+    for layer in 0..5 {
+        let half = r * (1.0 - layer as f32 * 0.16);
+        let yy = y - 12 - layer * 17;
+        let yyf = yy as f32;
+        let xf = x as f32;
+        let apex = yyf - r * 0.82;
+        let dark = if (idx as i32 + layer) % 3 == 0 {
+            rgb(22, 98, 56)
+        } else {
+            rgb(18, 82, 48)
+        };
+        let light = if (idx as i32 + layer) % 2 == 0 {
+            rgb(58, 164, 88)
+        } else {
+            rgb(44, 140, 78)
+        };
+        d.draw_triangle(
+            Vector2::new(xf - half - 3.0, yyf + 3.0),
+            Vector2::new(xf + half + 3.0, yyf + 3.0),
+            Vector2::new(xf, apex - 3.0),
+            rgb(14, 56, 38),
+        );
+        d.draw_triangle(
+            Vector2::new(xf - half, yyf),
+            Vector2::new(xf + half, yyf),
+            Vector2::new(xf, apex),
+            dark,
+        );
+        d.draw_triangle(
+            Vector2::new(xf - half + 5.0, yyf - 2.0),
+            Vector2::new(xf + half - 4.0, yyf - 2.0),
+            Vector2::new(xf, apex + 4.0),
+            light,
+        );
+    }
+}
+
+fn draw_tree(
+    d: &mut impl RaylibDraw,
+    cam: Vector2,
+    p: Vector2,
+    radius: f32,
+    idx: usize,
+    _time: f32,
+) {
+    let sp = to_screen(p, cam);
+    if sp.x < -180.0
+        || sp.x > SCREEN_W as f32 + 180.0
+        || sp.y < -220.0
+        || sp.y > SCREEN_H as f32 + 160.0
+    {
+        return;
+    }
+    let x = sp.x as i32;
+    let y = sp.y as i32;
+    let r = radius as i32;
+    let cw = r * 2;
+    d.draw_rectangle(x - cw / 2 + 10, y + 2, cw, 12, Color::new(0, 0, 0, 60));
+    d.draw_rectangle(x - 10, y - 32, 20, 38, rgb(60, 40, 28));
+    d.draw_rectangle(x - 6, y - 28, 5, 30, rgb(120, 80, 46));
+    d.draw_rectangle(x - cw / 2 - 6, y - 66 - r, cw + 12, r + 38, rgb(16, 72, 40));
+    d.draw_rectangle(x - cw / 2, y - 60 - r, cw, r + 28, rgb(28, 122, 64));
+    d.draw_rectangle(
+        x - cw / 2 + 8,
+        y - 72 - r,
+        cw - 16,
+        r + 16,
+        rgb(46, 160, 82),
+    );
+    d.draw_rectangle(x - cw / 2 + 18, y - 84 - r, cw - 36, r, rgb(78, 200, 94));
+    d.draw_rectangle(x - cw / 2 + 12, y - 78 - r, 10, 10, rgb(132, 236, 116));
+    d.draw_rectangle(x + cw / 2 - 26, y - 54 - r, 8, 8, rgb(62, 180, 90));
+    if idx % 3 == 0 {
+        d.draw_rectangle(x - 10, y - 54 - r, 5, 5, rgb(246, 78, 74));
+        d.draw_rectangle(x + 14, y - 66 - r, 5, 5, rgb(246, 78, 74));
+    }
+}
+
+fn draw_stall(d: &mut impl RaylibDraw, cam: Vector2, wx: f32, wy: f32, time: f32) {
+    let p = to_screen(Vector2::new(wx, wy), cam);
+    let x = p.x as i32;
+    let y = p.y as i32;
+    d.draw_rectangle(x - 52, y - 6, 104, 12, Color::new(0, 0, 0, 70));
+    d.draw_rectangle(x - 44, y - 42, 8, 44, rgb(94, 62, 38));
+    d.draw_rectangle(x + 36, y - 42, 8, 44, rgb(94, 62, 38));
+    d.draw_rectangle(x - 48, y - 12, 96, 18, rgb(126, 84, 48));
+    d.draw_rectangle(x - 48, y - 12, 96, 4, rgb(186, 134, 78));
+    for k in 0..8 {
+        let c = if k % 2 == 0 {
+            rgb(238, 222, 190)
+        } else {
+            rgb(190, 62, 58)
+        };
+        d.draw_rectangle(x - 52 + k * 13, y - 48, 13, 14, c);
+    }
+    d.draw_rectangle(x - 52, y - 50, 104, 4, rgb(92, 58, 40));
+    for k in 0..4 {
+        let c = match k % 3 {
+            0 => rgb(226, 180, 58),
+            1 => rgb(206, 76, 70),
+            _ => rgb(84, 168, 82),
+        };
+        d.draw_circle(x - 26 + k * 17, y - 20 + (k % 2) * 3, 6.0, c);
+    }
+    let sway = (time * 2.0 + wx).sin() * 2.0;
+    d.draw_rectangle(x + 54, y - 34 + sway as i32, 18, 22, rgb(176, 142, 88));
+    d.draw_rectangle(x + 54, y - 34 + sway as i32, 18, 4, rgb(214, 178, 112));
+}
+
+fn draw_banner(d: &mut impl RaylibDraw, cam: Vector2, wx: f32, wy: f32, color: Color) {
+    let p = to_screen(Vector2::new(wx, wy), cam);
+    let x = p.x as i32;
+    let y = p.y as i32;
+    d.draw_rectangle(x - 3, y - 94, 7, 94, rgb(72, 50, 34));
+    d.draw_rectangle(x - 20, y - 92, 42, 7, rgb(174, 136, 80));
+    d.draw_rectangle(x + 5, y - 88, 34, 48, color);
+    d.draw_rectangle(x + 8, y - 85, 28, 8, vivid(color, 1.25, 22.0));
+    d.draw_rectangle(x + 5, y - 40, 34, 7, vivid(color, 0.8, -28.0));
+    d.draw_rectangle(x + 14, y - 74, 10, 10, rgb(244, 216, 120));
+}
+
+fn draw_signpost(d: &mut impl RaylibDraw, cam: Vector2, wx: f32, wy: f32) {
+    let p = to_screen(Vector2::new(wx, wy), cam);
+    let x = p.x as i32;
+    let y = p.y as i32;
+    d.draw_rectangle(x - 4, y - 54, 8, 58, rgb(84, 58, 38));
+    d.draw_rectangle(x - 34, y - 86, 68, 38, rgb(58, 40, 28));
+    d.draw_rectangle(x - 30, y - 82, 60, 30, rgb(184, 144, 86));
+    d.draw_rectangle(x - 26, y - 78, 52, 4, rgb(120, 88, 54));
+    d.draw_text("CHARTARUM", x - 28, y - 70, 10, rgb(74, 46, 28));
+    d.draw_text("VILA", x - 16, y - 58, 10, rgb(74, 46, 28));
+}
+
+fn draw_lamp(d: &mut impl RaylibDraw, cam: Vector2, wx: f32, wy: f32, time: f32, idx: usize) {
+    let sp = to_screen(Vector2::new(wx, wy), cam);
+    if sp.x < -60.0
+        || sp.x > SCREEN_W as f32 + 60.0
+        || sp.y < -90.0
+        || sp.y > SCREEN_H as f32 + 60.0
+    {
+        return;
+    }
+    let pulse = 0.75 + 0.25 * (time * 3.0 + idx as f32).sin();
+    d.draw_circle(
+        sp.x as i32,
+        sp.y as i32 - 42,
+        34.0,
+        Color::new(255, 208, 96, (28.0 * pulse) as u8),
+    );
+    d.draw_circle(
+        sp.x as i32,
+        sp.y as i32 - 42,
+        18.0,
+        Color::new(255, 224, 120, (48.0 * pulse) as u8),
+    );
+    d.draw_rectangle(sp.x as i32 - 4, sp.y as i32 - 40, 8, 44, rgb(38, 32, 28));
+    d.draw_rectangle(sp.x as i32 - 10, sp.y as i32 - 50, 20, 18, rgb(40, 34, 30));
+    d.draw_rectangle(
+        sp.x as i32 - 7,
+        sp.y as i32 - 47,
+        14,
+        10,
+        rgb(255, 220, 110),
+    );
+    d.draw_rectangle(sp.x as i32 - 3, sp.y as i32 - 46, 5, 5, rgb(255, 250, 190));
+    d.draw_rectangle(sp.x as i32 - 8, sp.y as i32 + 2, 16, 4, rgb(74, 58, 42));
 }
 
 fn rgb(r: u8, g: u8, b: u8) -> Color {
@@ -1477,7 +1938,7 @@ fn draw_building(
         d.draw_rectangle(wx + 4, y + 86, 32, 8, rgb(182, 244, 252));
         d.draw_rectangle(wx + 18, y + 86, 4, 30, rgb(46, 88, 110));
         d.draw_rectangle(wx + 4, y + 100, 32, 4, rgb(46, 88, 110));
-        d.draw_rectangle(wx + 2, y + 120, 36, 10, rgb(96, 58, 38));
+        d.draw_rectangle(wx + 2, y + 120, 36, 10, b.trim);
         for k in 0..4 {
             let fx = wx + 6 + k * 8;
             let flower = if k % 2 == 0 {
@@ -1489,9 +1950,105 @@ fn draw_building(
         }
     }
 
+    let is_town = b.name == "Prefeitura";
+    let is_mill = b.name == "Moinho";
+    let is_smith = b.name == "Ferraria Brasa";
+
+    // Torre do relogio da prefeitura, marca central da vila.
+    if is_town {
+        let tx = x + w / 2;
+        d.draw_rectangle(tx - 42, y - 92, 84, 96, outline);
+        d.draw_rectangle(tx - 36, y - 86, 72, 90, vivid(b.wall, 1.15, 28.0));
+        d.draw_rectangle(tx - 36, y - 86, 72, 8, vivid(b.wall, 1.2, 46.0));
+        d.draw_circle(tx, y - 64, 24.0, outline);
+        d.draw_circle(tx, y - 64, 20.0, rgb(245, 226, 174));
+        d.draw_circle(tx, y - 64, 16.0, rgb(208, 184, 126));
+        d.draw_line(tx, y - 64, tx, y - 76, rgb(58, 44, 34));
+        d.draw_line(tx, y - 64, tx + 10, y - 60, rgb(58, 44, 34));
+        d.draw_circle(tx, y - 64, 3.0, rgb(58, 44, 34));
+        d.draw_triangle(
+            Vector2::new((tx - 50) as f32, (y - 92) as f32),
+            Vector2::new((tx + 50) as f32, (y - 92) as f32),
+            Vector2::new(tx as f32, (y - 166) as f32),
+            outline,
+        );
+        d.draw_triangle(
+            Vector2::new((tx - 42) as f32, (y - 98) as f32),
+            Vector2::new((tx + 42) as f32, (y - 98) as f32),
+            Vector2::new(tx as f32, (y - 154) as f32),
+            roof,
+        );
+        d.draw_rectangle(tx - 2, y - 192, 4, 30, rgb(66, 48, 34));
+        d.draw_triangle(
+            Vector2::new((tx + 2) as f32, (y - 190) as f32),
+            Vector2::new((tx + 2) as f32, (y - 174) as f32),
+            Vector2::new((tx + 22) as f32, (y - 182) as f32),
+            rgb(190, 56, 62),
+        );
+    }
+
+    // Torre e pas do moinho, animadas.
+    if is_mill {
+        let cx = x + w / 2;
+        d.draw_rectangle(cx - 24, y - 44, 48, 80, outline);
+        d.draw_rectangle(cx - 20, y - 40, 40, 76, vivid(b.wall, 1.15, 24.0));
+        d.draw_triangle(
+            Vector2::new((cx - 30) as f32, (y - 44) as f32),
+            Vector2::new((cx + 30) as f32, (y - 44) as f32),
+            Vector2::new(cx as f32, (y - 82) as f32),
+            roof_dark,
+        );
+        let bx = cx as f32;
+        let by = (y - 34) as f32;
+        for k in 0..4 {
+            let a = time * 1.4 + k as f32 * 1.5708;
+            let ex = bx + a.cos() * 62.0;
+            let ey = by + a.sin() * 62.0;
+            d.draw_line_ex(
+                Vector2::new(bx, by),
+                Vector2::new(ex, ey),
+                7.0,
+                rgb(96, 66, 42),
+            );
+            d.draw_line_ex(
+                Vector2::new(bx, by),
+                Vector2::new(ex, ey),
+                3.0,
+                rgb(214, 190, 148),
+            );
+        }
+        d.draw_circle(bx as i32, by as i32, 10.0, rgb(72, 50, 34));
+        d.draw_circle(bx as i32, by as i32, 5.0, rgb(232, 206, 158));
+    }
+
+    // Placa pendurada da taverna.
+    if b.name == "Taverna do Cervo" {
+        let sx = x + w - 6;
+        d.draw_rectangle(sx, y + 92, 30, 5, rgb(62, 44, 30));
+        d.draw_rectangle(sx + 20, y + 96, 3, 18, rgb(92, 70, 42));
+        d.draw_rectangle(sx + 8, y + 112, 34, 28, outline);
+        d.draw_rectangle(sx + 12, y + 116, 26, 20, rgb(142, 94, 52));
+        d.draw_circle(sx + 25, y + 124, 6.0, rgb(230, 204, 142));
+        d.draw_line(sx + 20, y + 121, sx + 25, y + 116, rgb(96, 66, 40));
+        d.draw_line(sx + 30, y + 121, sx + 25, y + 116, rgb(96, 66, 40));
+    }
+
+    // Fumaca da forja.
+    if is_smith {
+        let sx = x + w - 47;
+        for k in 0..4 {
+            let t = (time * 0.55 + k as f32 * 0.25) % 1.0;
+            let sy = y as f32 - 62.0 - t * 54.0;
+            let rad = 7.0 + t * 11.0;
+            let alpha = ((1.0 - t) * 110.0) as u8;
+            d.draw_circle(sx, sy as i32, rad, Color::new(214, 214, 206, alpha));
+        }
+    }
+
     // porta e toldo listrado
-    let door_x = x + 70;
-    let door_y = y + h - 58;
+    let dp = to_screen(Vector2::new(b.door.x, b.door.y), cam);
+    let door_x = dp.x as i32;
+    let door_y = dp.y as i32 - 6;
     d.draw_rectangle(door_x - 4, door_y - 4, 88, 62, outline);
     d.draw_rectangle(
         door_x,
@@ -1514,24 +2071,38 @@ fn draw_building(
         d.draw_rectangle_lines(door_x - 8, door_y - 8, 96, 70, glow);
     }
 
-    d.draw_rectangle(x + 54, y + h - 74, 112, 14, outline);
+    d.draw_rectangle(door_x, door_y + 54, 80, 5, b.furniture);
+    d.draw_rectangle(door_x - 16, door_y - 32, 112, 14, outline);
     for k in 0..7 {
         let stripe = if k % 2 == 0 {
             rgb(255, 232, 190)
         } else {
             roof_light
         };
-        d.draw_rectangle(x + 58 + k * 15, y + h - 71, 15, 8, stripe);
+        d.draw_rectangle(door_x - 12 + k * 15, door_y - 29, 15, 8, stripe);
     }
 
     // placa
+    let sign_y = if is_town {
+        y - 220
+    } else if is_mill {
+        y + 34
+    } else {
+        y - 52
+    };
     let tw = text_width(&b.name, 17);
-    d.draw_rectangle(x + w / 2 - tw / 2 - 12, y - 52, tw + 24, 28, outline);
-    d.draw_rectangle(x + w / 2 - tw / 2 - 8, y - 48, tw + 16, 20, rgb(28, 24, 20));
-    draw_text_c(d, &b.name, x + w / 2, y - 45, 17, rgb(255, 236, 186));
+    d.draw_rectangle(x + w / 2 - tw / 2 - 12, sign_y, tw + 24, 28, outline);
+    d.draw_rectangle(
+        x + w / 2 - tw / 2 - 8,
+        sign_y + 4,
+        tw + 16,
+        20,
+        rgb(28, 24, 20),
+    );
+    draw_text_c(d, &b.name, x + w / 2, sign_y + 7, 17, rgb(255, 236, 186));
 
-    d.draw_rectangle(x - 6, y + h - 2, w + 12, 10, rgb(118, 106, 90));
-    d.draw_rectangle(x - 6, y + h - 2, w + 12, 3, rgb(176, 162, 134));
+    d.draw_rectangle(x - 6, y + h - 2, w + 12, 10, b.trim);
+    d.draw_rectangle(x - 6, y + h - 2, w + 12, 3, vivid(b.trim, 1.35, 30.0));
 }
 
 fn dialog_play_rect() -> Rectangle {

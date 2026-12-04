@@ -50,7 +50,7 @@ impl Player {
         let has_sprites = complete && sprites.len() == 16;
 
         Player {
-            pos: Vector2::new(1200.0, 1180.0),
+            pos: Vector2::new(1180.0, 770.0),
             facing: 0,
             moving: false,
             anim_time: 0.0,
