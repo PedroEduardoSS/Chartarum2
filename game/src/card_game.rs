@@ -292,24 +292,11 @@ fn text_width(text: &str, size: i32) -> i32 {
     text.chars().count() as i32 * (size * 11 / 20)
 }
 
-fn draw_centered(
-    d: &mut impl RaylibDraw,
-    text: &str,
-    cx: i32,
-    y: i32,
-    size: i32,
-    color: Color,
-) {
+fn draw_centered(d: &mut impl RaylibDraw, text: &str, cx: i32, y: i32, size: i32, color: Color) {
     d.draw_text(text, cx - text_width(text, size) / 2, y, size, color);
 }
 
-fn draw_button(
-    d: &mut impl RaylibDraw,
-    r: Rectangle,
-    label: &str,
-    hover: bool,
-    size: i32,
-) {
+fn draw_button(d: &mut impl RaylibDraw, r: Rectangle, label: &str, hover: bool, size: i32) {
     let fill = if hover {
         Color::new(86, 66, 36, 255)
     } else {
@@ -503,7 +490,11 @@ impl CardGame {
         }
 
         let card = side.hand.remove(hand_idx);
-        let v = if card.special.is_none() { card.value } else { 0 };
+        let v = if card.special.is_none() {
+            card.value
+        } else {
+            0
+        };
         side.rows[row].push(Played {
             value: v,
             special: card.special,
@@ -643,7 +634,10 @@ impl CardGame {
             text = format!("Rodada {}: voce venceu por {} a {}.", self.round, pt, ot);
         } else if ot > pt {
             self.wins_opp += 1;
-            text = format!("Rodada {}: adversario venceu por {} a {}.", self.round, ot, pt);
+            text = format!(
+                "Rodada {}: adversario venceu por {} a {}.",
+                self.round, ot, pt
+            );
         } else {
             text = format!("Rodada {}: empate em {} a {}.", self.round, pt, ot);
         }
@@ -866,14 +860,7 @@ impl CardGame {
             Color::new(120, 110, 70, 255),
         );
 
-        draw_centered(
-            d,
-            "PLACAR",
-            106,
-            78,
-            22,
-            Color::new(235, 210, 150, 255),
-        );
+        draw_centered(d, "PLACAR", 106, 78, 22, Color::new(235, 210, 150, 255));
         d.draw_text("VOCE", 24, 122, 16, Color::new(170, 180, 160, 255));
         d.draw_text(
             &format!("{}", self.player.total()),
@@ -882,13 +869,7 @@ impl CardGame {
             46,
             Color::new(140, 210, 140, 255),
         );
-        d.draw_text(
-            "ADVERSARIO",
-            24,
-            214,
-            16,
-            Color::new(180, 160, 150, 255),
-        );
+        d.draw_text("ADVERSARIO", 24, 214, 16, Color::new(180, 160, 150, 255));
         d.draw_text(
             &format!("{}", self.opp.total()),
             24,
@@ -905,13 +886,7 @@ impl CardGame {
             16,
             Color::new(230, 224, 200, 255),
         );
-        d.draw_text(
-            "RODADAS",
-            24,
-            342,
-            14,
-            Color::new(150, 160, 140, 255),
-        );
+        d.draw_text("RODADAS", 24, 342, 14, Color::new(150, 160, 140, 255));
 
         d.draw_text("V", 24, 364, 14, Color::new(150, 170, 150, 255));
         for i in 0..3 {
@@ -981,10 +956,8 @@ impl CardGame {
                     rr.height as i32,
                     fill,
                 );
-                let highlight = is_player
-                    && self.turn_player
-                    && !self.player.passed
-                    && self.selected.is_some();
+                let highlight =
+                    is_player && self.turn_player && !self.player.passed && self.selected.is_some();
                 let border = if highlight {
                     Color::new(240, 200, 90, 220)
                 } else {
@@ -1233,13 +1206,7 @@ fn draw_played(d: &mut impl RaylibDraw, r: Rectangle, card: Played) {
                 r.height as i32,
                 Color::new(0, 0, 0, 70),
             );
-            d.draw_rectangle(
-                r.x as i32,
-                r.y as i32,
-                r.width as i32,
-                r.height as i32,
-                bg,
-            );
+            d.draw_rectangle(r.x as i32, r.y as i32, r.width as i32, r.height as i32, bg);
             d.draw_rectangle(r.x as i32, r.y as i32, r.width as i32, 14, accent);
             d.draw_rectangle_lines(
                 r.x as i32,
@@ -1267,13 +1234,7 @@ fn draw_played(d: &mut impl RaylibDraw, r: Rectangle, card: Played) {
                 r.height as i32,
                 Color::new(0, 0, 0, 70),
             );
-            d.draw_rectangle(
-                r.x as i32,
-                r.y as i32,
-                r.width as i32,
-                r.height as i32,
-                bg,
-            );
+            d.draw_rectangle(r.x as i32, r.y as i32, r.width as i32, r.height as i32, bg);
             d.draw_rectangle(r.x as i32, r.y as i32, r.width as i32, 14, accent);
             d.draw_rectangle_lines(
                 r.x as i32,
@@ -1300,13 +1261,7 @@ fn draw_played(d: &mut impl RaylibDraw, r: Rectangle, card: Played) {
     }
 }
 
-fn draw_hand_card(
-    d: &mut impl RaylibDraw,
-    r: Rectangle,
-    card: Card,
-    selected: bool,
-    hover: bool,
-) {
+fn draw_hand_card(d: &mut impl RaylibDraw, r: Rectangle, card: Card, selected: bool, hover: bool) {
     let (bg, accent) = match card.special {
         Some(sp) => (Color::new(34, 30, 26, 255), sp.color()),
         None => (Color::new(232, 220, 190, 255), tier_color(card.value)),
@@ -1319,13 +1274,7 @@ fn draw_hand_card(
         r.height as i32,
         Color::new(0, 0, 0, 90),
     );
-    d.draw_rectangle(
-        r.x as i32,
-        r.y as i32,
-        r.width as i32,
-        r.height as i32,
-        bg,
-    );
+    d.draw_rectangle(r.x as i32, r.y as i32, r.width as i32, r.height as i32, bg);
     d.draw_rectangle(r.x as i32, r.y as i32, r.width as i32, 20, accent);
 
     let border = if selected {
@@ -1428,19 +1377,29 @@ mod tests {
             special: Some(Special::BuffRow),
         });
         g.play_for(true, 0, 0);
-        assert_eq!(g.player.rows[0][0].value, 6);
+        let units: Vec<i32> = g.player.rows[0]
+            .iter()
+            .filter(|c| c.special.is_none())
+            .map(|c| c.value)
+            .collect();
+        assert_eq!(units, vec![6]);
 
         g.player.rows[0].push(Played {
             value: 4,
             special: None,
         });
+        g.player.hand.clear();
         g.player.hand.push(Card {
             value: 0,
             special: Some(Special::DoubleRow),
         });
         g.play_for(true, 0, 0);
-        assert_eq!(g.player.rows[0][0].value, 12);
-        assert_eq!(g.player.rows[0][1].value, 8);
+        let units: Vec<i32> = g.player.rows[0]
+            .iter()
+            .filter(|c| c.special.is_none())
+            .map(|c| c.value)
+            .collect();
+        assert_eq!(units, vec![12, 8]);
     }
 
     #[test]

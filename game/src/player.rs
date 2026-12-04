@@ -42,7 +42,7 @@ impl Player {
                 }
             }
         }
-        
+
         if !complete {
             sprites.clear();
         }
@@ -146,8 +146,5 @@ impl Player {
 }
 
 fn rects_overlap(a: &Rectangle, b: &Rectangle) -> bool {
-    a.x < b.x + b.width
-        && a.x + a.width > b.x
-        && a.y < b.y + b.height
-        && a.y + a.height > b.y
+    a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 }

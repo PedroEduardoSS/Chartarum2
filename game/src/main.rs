@@ -4,11 +4,11 @@ mod player;
 mod world;
 
 use card_game::{CardGame, Input as CardInput, Outcome};
-use npc::{load_sprites, make_motion, make_npcs, Npc, NpcMotion, NpcSprite};
+use npc::{Npc, NpcMotion, NpcSprite, load_sprites, make_motion, make_npcs};
 use player::Player;
 use raylib::prelude::*;
 use std::time::{SystemTime, UNIX_EPOCH};
-use world::{build_interiors, build_village, Interior, Village};
+use world::{Interior, Village, build_interiors, build_village};
 
 const SCREEN_W: i32 = 1280;
 const SCREEN_H: i32 = 720;
@@ -56,7 +56,6 @@ fn main() {
     rl.set_target_fps(60);
 
     let mut game = Game::new(&mut rl, &thread);
-
 
     while !rl.window_should_close() {
         let dt = rl.get_frame_time().min(0.05);
@@ -170,7 +169,7 @@ impl Game {
         }
     }
 
-        fn update_npcs(&mut self, dt: f32) {
+    fn update_npcs(&mut self, dt: f32) {
         let (bw, bh) = match self.location {
             None => (self.village.width, self.village.height),
             Some(i) => (self.interiors[i].width, self.interiors[i].height),
@@ -190,7 +189,6 @@ impl Game {
             bh,
         );
     }
-
 
     fn update_dialog(&mut self, rl: &RaylibHandle) {
         let (npc_idx, mut choice) = match &self.mode {
@@ -386,7 +384,10 @@ impl Game {
                 };
                 Vector2::new(tx, ty)
             }
-            Some(i) => Vector2::new(self.interiors[i].width / 2.0, self.interiors[i].height / 2.0),
+            Some(i) => Vector2::new(
+                self.interiors[i].width / 2.0,
+                self.interiors[i].height / 2.0,
+            ),
         };
 
         if self.location.is_some() {
@@ -426,7 +427,11 @@ impl Game {
             let x = hash01(i, 11) * self.village.width;
             let y = hash01(i, 23) * self.village.height;
             let sp = to_screen(Vector2::new(x, y), cam);
-            if sp.x > -10.0 && sp.x < SCREEN_W as f32 + 10.0 && sp.y > -10.0 && sp.y < SCREEN_H as f32 + 10.0 {
+            if sp.x > -10.0
+                && sp.x < SCREEN_W as f32 + 10.0
+                && sp.y > -10.0
+                && sp.y < SCREEN_H as f32 + 10.0
+            {
                 let color = if i % 7 == 0 {
                     rgb(92, 150, 80)
                 } else {
@@ -477,7 +482,12 @@ impl Game {
 
         for (p, radius) in &self.village.trees {
             let sp = to_screen(*p, cam);
-            d.draw_circle(sp.x as i32 + 4, sp.y as i32 + 6, *radius, Color::new(0, 0, 0, 60));
+            d.draw_circle(
+                sp.x as i32 + 4,
+                sp.y as i32 + 6,
+                *radius,
+                Color::new(0, 0, 0, 60),
+            );
             d.draw_rectangle(sp.x as i32 - 8, sp.y as i32 - 18, 16, 34, rgb(78, 54, 34));
             d.draw_circle(sp.x as i32, sp.y as i32 - 48, *radius, rgb(38, 84, 44));
             d.draw_circle(
@@ -504,7 +514,12 @@ impl Game {
         ];
         for (lx, ly) in lamps {
             let sp = to_screen(Vector2::new(lx, ly), cam);
-            d.draw_circle(sp.x as i32, sp.y as i32 - 34, 26.0, Color::new(255, 210, 100, 38));
+            d.draw_circle(
+                sp.x as i32,
+                sp.y as i32 - 34,
+                26.0,
+                Color::new(255, 210, 100, 38),
+            );
             d.draw_rectangle(sp.x as i32 - 3, sp.y as i32 - 34, 6, 40, rgb(40, 36, 30));
             d.draw_circle(sp.x as i32, sp.y as i32 - 40, 7.0, rgb(255, 215, 110));
         }
@@ -606,7 +621,12 @@ impl Game {
             rgb(240, 220, 170),
         );
 
-        for (lx, ly) in [(200.0, 120.0), (700.0, 120.0), (200.0, 500.0), (700.0, 500.0)] {
+        for (lx, ly) in [
+            (200.0, 120.0),
+            (700.0, 120.0),
+            (200.0, 500.0),
+            (700.0, 500.0),
+        ] {
             let p = to_screen(Vector2::new(lx, ly), cam);
             d.draw_circle(p.x as i32, p.y as i32, 42.0, Color::new(255, 210, 120, 16));
             d.draw_circle(p.x as i32, p.y as i32, 8.0, rgb(255, 214, 120));
@@ -654,7 +674,6 @@ impl Game {
                 highlight,
                 self.time,
             );
-
         }
         if !player_drawn {
             let pp = to_screen(self.player.pos, cam);
@@ -670,9 +689,27 @@ impl Game {
             let pos = Vector2::new(sx - 220.0 * scale / 2.0, sy - 250.0 * scale);
             d.draw_texture_ex(tex, pos, 0.0, scale, Color::WHITE);
         } else {
-            d.draw_rectangle((sx - 10.0) as i32, (sy - 20.0) as i32, 8, 20, rgb(44, 52, 84));
-            d.draw_rectangle((sx + 2.0) as i32, (sy - 20.0) as i32, 8, 20, rgb(44, 52, 84));
-            d.draw_rectangle((sx - 14.0) as i32, (sy - 44.0) as i32, 28, 26, rgb(220, 220, 230));
+            d.draw_rectangle(
+                (sx - 10.0) as i32,
+                (sy - 20.0) as i32,
+                8,
+                20,
+                rgb(44, 52, 84),
+            );
+            d.draw_rectangle(
+                (sx + 2.0) as i32,
+                (sy - 20.0) as i32,
+                8,
+                20,
+                rgb(44, 52, 84),
+            );
+            d.draw_rectangle(
+                (sx - 14.0) as i32,
+                (sy - 44.0) as i32,
+                28,
+                26,
+                rgb(220, 220, 230),
+            );
             d.draw_circle(sx as i32, (sy - 52.0) as i32, 12.0, rgb(228, 188, 152));
             d.draw_circle(sx as i32, (sy - 57.0) as i32, 11.0, rgb(60, 44, 34));
             d.draw_circle((sx - 4.0) as i32, (sy - 52.0) as i32, 1.5, rgb(30, 25, 20));
@@ -836,8 +873,7 @@ impl Game {
             let cx = area.x + area.width / 2.0;
             let cy = area.y + area.height / 2.0;
             let ppos = self.player.pos;
-            let proj =
-                |p: Vector2| Vector2::new(cx + (p.x - ppos.x) * s, cy + (p.y - ppos.y) * s);
+            let proj = |p: Vector2| Vector2::new(cx + (p.x - ppos.x) * s, cy + (p.y - ppos.y) * s);
 
             let roads = [
                 Rectangle::new(0.0, 980.0, 2400.0, 120.0),
@@ -1008,14 +1044,7 @@ fn text_width(text: &str, size: i32) -> i32 {
     text.chars().count() as i32 * (size * 11 / 20)
 }
 
-fn draw_text_c(
-    d: &mut impl RaylibDraw,
-    text: &str,
-    cx: i32,
-    y: i32,
-    size: i32,
-    color: Color,
-) {
+fn draw_text_c(d: &mut impl RaylibDraw, text: &str, cx: i32, y: i32, size: i32, color: Color) {
     d.draw_text(text, cx - text_width(text, size) / 2, y, size, color);
 }
 
@@ -1044,10 +1073,7 @@ fn point_in_rect(r: Rectangle, p: Vector2) -> bool {
 }
 
 fn rects_overlap(a: &Rectangle, b: &Rectangle) -> bool {
-    a.x < b.x + b.width
-        && a.x + a.width > b.x
-        && a.y < b.y + b.height
-        && a.y + a.height > b.y
+    a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 }
 
 fn hash01(i: u32, salt: u32) -> f32 {
@@ -1089,12 +1115,7 @@ fn draw_world_rect(d: &mut impl RaylibDraw, cam: Vector2, r: Rectangle, color: C
     );
 }
 
-fn draw_building(
-    d: &mut impl RaylibDraw,
-    cam: Vector2,
-    b: &world::Building,
-    near: bool,
-) {
+fn draw_building(d: &mut impl RaylibDraw, cam: Vector2, b: &world::Building, near: bool) {
     let p = to_screen(Vector2::new(b.rect.x, b.rect.y), cam);
     let x = p.x as i32;
     let y = p.y as i32;
@@ -1104,23 +1125,11 @@ fn draw_building(
     d.draw_rectangle(x + 10, y + 14, w, h, Color::new(0, 0, 0, 70));
     d.draw_rectangle(x, y + 56, w, h - 56, b.wall);
     d.draw_rectangle(x - 14, y - 16, w + 28, h - 58, b.roof);
-    d.draw_rectangle_lines(
-        x - 14,
-        y - 16,
-        w + 28,
-        h - 58,
-        Color::new(30, 24, 20, 255),
-    );
+    d.draw_rectangle_lines(x - 14, y - 16, w + 28, h - 58, Color::new(30, 24, 20, 255));
 
     let mut sy = y - 4;
     while sy < y + h - 62 {
-        d.draw_line(
-            x - 12,
-            sy,
-            x + w + 12,
-            sy,
-            Color::new(255, 255, 255, 18),
-        );
+        d.draw_line(x - 12, sy, x + w + 12, sy, Color::new(255, 255, 255, 18));
         sy += 16;
     }
     d.draw_line(
@@ -1169,14 +1178,7 @@ fn draw_building(
         26,
         Color::new(20, 18, 14, 220),
     );
-    draw_text_c(
-        d,
-        &b.name,
-        x + w / 2,
-        y - 41,
-        17,
-        rgb(240, 225, 190),
-    );
+    draw_text_c(d, &b.name, x + w / 2, y - 41, 17, rgb(240, 225, 190));
 }
 
 fn dialog_play_rect() -> Rectangle {

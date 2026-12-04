@@ -27,8 +27,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Bem-vindo a Taverna do Cervo! Sente-se, tome um caldo e desafie-me no jogo de cartas.",
             pos: Vector2::new(520.0, 250.0),
             location: Some(0),
-            shirt: c(120, 70, 50), pants: c(60, 48, 40), hair: c(50, 40, 34),
-            skin: c(228, 184, 148), accent: c(220, 190, 120), hat: 2,
+            shirt: c(120, 70, 50),
+            pants: c(60, 48, 40),
+            hair: c(50, 40, 34),
+            skin: c(228, 184, 148),
+            accent: c(220, 190, 120),
+            hat: 2,
         },
         Npc {
             name: "Marta",
@@ -36,8 +40,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "O ferro quente molda a lamina, mas e o duelo de cartas que molda a coragem.",
             pos: Vector2::new(300.0, 350.0),
             location: Some(1),
-            shirt: c(70, 70, 80), pants: c(50, 50, 56), hair: c(110, 70, 40),
-            skin: c(210, 160, 120), accent: c(200, 80, 60), hat: 2,
+            shirt: c(70, 70, 80),
+            pants: c(50, 50, 56),
+            hair: c(110, 70, 40),
+            skin: c(210, 160, 120),
+            accent: c(200, 80, 60),
+            hat: 2,
         },
         Npc {
             name: "Iolanda",
@@ -45,8 +53,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Cada carta conta uma historia. A sua, ao que parece, ainda esta sendo escrita.",
             pos: Vector2::new(630.0, 440.0),
             location: Some(2),
-            shirt: c(70, 90, 130), pants: c(50, 55, 75), hair: c(180, 160, 120),
-            skin: c(236, 196, 160), accent: c(120, 150, 200), hat: 0,
+            shirt: c(70, 90, 130),
+            pants: c(50, 55, 75),
+            hair: c(180, 160, 120),
+            skin: c(236, 196, 160),
+            accent: c(120, 150, 200),
+            hat: 0,
         },
         Npc {
             name: "Anselmo",
@@ -54,8 +66,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Que os deuses olhem por voce. Mas na mesa, so as cartas falam.",
             pos: Vector2::new(300.0, 480.0),
             location: Some(3),
-            shirt: c(180, 170, 140), pants: c(85, 75, 60), hair: c(200, 200, 190),
-            skin: c(214, 168, 128), accent: c(220, 200, 140), hat: 0,
+            shirt: c(180, 170, 140),
+            pants: c(85, 75, 60),
+            hair: c(200, 200, 190),
+            skin: c(214, 168, 128),
+            accent: c(220, 200, 140),
+            hat: 0,
         },
         Npc {
             name: "Rui",
@@ -63,8 +79,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Pecas raras, especiarias e cartas ainda mais raras. Interessado?",
             pos: Vector2::new(450.0, 300.0),
             location: Some(4),
-            shirt: c(150, 110, 60), pants: c(80, 60, 45), hair: c(45, 35, 30),
-            skin: c(190, 140, 100), accent: c(240, 200, 100), hat: 1,
+            shirt: c(150, 110, 60),
+            pants: c(80, 60, 45),
+            hair: c(45, 35, 30),
+            skin: c(190, 140, 100),
+            accent: c(240, 200, 100),
+            hat: 1,
         },
         Npc {
             name: "Clara",
@@ -72,8 +92,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "A vila precisa de gente decidida. Mostre-me o que sabe fazer numa partida.",
             pos: Vector2::new(450.0, 300.0),
             location: Some(5),
-            shirt: c(90, 110, 90), pants: c(60, 60, 60), hair: c(80, 50, 30),
-            skin: c(220, 176, 140), accent: c(150, 180, 120), hat: 0,
+            shirt: c(90, 110, 90),
+            pants: c(60, 60, 60),
+            hair: c(80, 50, 30),
+            skin: c(220, 176, 140),
+            accent: c(150, 180, 120),
+            hat: 0,
         },
         Npc {
             name: "Yasmin",
@@ -81,8 +105,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "As cartas revelam o que voce esconde. Vamos ver quem voce e de verdade.",
             pos: Vector2::new(600.0, 440.0),
             location: Some(7),
-            shirt: c(110, 70, 140), pants: c(60, 50, 70), hair: c(30, 30, 40),
-            skin: c(200, 150, 115), accent: c(220, 180, 80), hat: 3,
+            shirt: c(110, 70, 140),
+            pants: c(60, 50, 70),
+            hair: c(30, 30, 40),
+            skin: c(200, 150, 115),
+            accent: c(220, 180, 80),
+            hat: 3,
         },
         Npc {
             name: "Oldro",
@@ -90,8 +118,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Sente-se, jovem. A sabedoria vem devagar... mas as cartas vem rapido.",
             pos: Vector2::new(450.0, 300.0),
             location: Some(11),
-            shirt: c(90, 90, 100), pants: c(60, 60, 65), hair: c(210, 210, 200),
-            skin: c(200, 155, 120), accent: c(180, 190, 210), hat: 3,
+            shirt: c(90, 90, 100),
+            pants: c(60, 60, 65),
+            hair: c(210, 210, 200),
+            skin: c(200, 155, 120),
+            accent: c(180, 190, 210),
+            hat: 3,
         },
         Npc {
             name: "Gael",
@@ -99,8 +131,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Ouvi dizer que ha um duelo de cartas em cada esquina. Eu canto sobre eles.",
             pos: Vector2::new(1350.0, 1140.0),
             location: None,
-            shirt: c(160, 60, 80), pants: c(60, 55, 60), hair: c(150, 100, 50),
-            skin: c(230, 190, 150), accent: c(240, 210, 120), hat: 2,
+            shirt: c(160, 60, 80),
+            pants: c(60, 55, 60),
+            hair: c(150, 100, 50),
+            skin: c(230, 190, 150),
+            accent: c(240, 210, 120),
+            hat: 2,
         },
         Npc {
             name: "Nino",
@@ -108,8 +144,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Um dia vou ser o maior cartista da vila! Quer treinar comigo?",
             pos: Vector2::new(1030.0, 1010.0),
             location: None,
-            shirt: c(70, 140, 150), pants: c(60, 70, 90), hair: c(90, 60, 40),
-            skin: c(230, 190, 150), accent: c(240, 150, 80), hat: 0,
+            shirt: c(70, 140, 150),
+            pants: c(60, 70, 90),
+            hair: c(90, 60, 40),
+            skin: c(230, 190, 150),
+            accent: c(240, 150, 80),
+            hat: 0,
         },
         Npc {
             name: "Helena",
@@ -117,8 +157,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Alto la! Ninguem entra no quartel sem antes me vencer numa partida.",
             pos: Vector2::new(1420.0, 1300.0),
             location: None,
-            shirt: c(90, 100, 120), pants: c(55, 55, 65), hair: c(60, 45, 35),
-            skin: c(200, 150, 115), accent: c(190, 190, 200), hat: 1,
+            shirt: c(90, 100, 120),
+            pants: c(55, 55, 65),
+            hair: c(60, 45, 35),
+            skin: c(200, 150, 115),
+            accent: c(190, 190, 200),
+            hat: 1,
         },
         Npc {
             name: "Tobias",
@@ -126,8 +170,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "O moinho nao para, e eu tambem nao. Jogue rapido, antes que o vento mude.",
             pos: Vector2::new(900.0, 1320.0),
             location: None,
-            shirt: c(120, 100, 70), pants: c(70, 60, 50), hair: c(70, 50, 35),
-            skin: c(210, 165, 125), accent: c(160, 180, 90), hat: 1,
+            shirt: c(120, 100, 70),
+            pants: c(70, 60, 50),
+            hair: c(70, 50, 35),
+            skin: c(210, 165, 125),
+            accent: c(160, 180, 90),
+            hat: 1,
         },
         Npc {
             name: "Livia",
@@ -135,8 +183,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Flores e cartas: ambas precisam do tempo certo para florescer.",
             pos: Vector2::new(430.0, 620.0),
             location: None,
-            shirt: c(180, 110, 140), pants: c(80, 65, 75), hair: c(210, 160, 80),
-            skin: c(236, 196, 160), accent: c(230, 200, 120), hat: 0,
+            shirt: c(180, 110, 140),
+            pants: c(80, 65, 75),
+            hair: c(210, 160, 80),
+            skin: c(236, 196, 160),
+            accent: c(230, 200, 120),
+            hat: 0,
         },
         Npc {
             name: "Simao",
@@ -144,8 +196,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Ja fui o melhor ferreiro daqui. Hoje forjo baralhos... e derroto aprendizes.",
             pos: Vector2::new(1000.0, 500.0),
             location: None,
-            shirt: c(90, 80, 70), pants: c(60, 55, 50), hair: c(180, 180, 175),
-            skin: c(205, 155, 120), accent: c(200, 150, 80), hat: 2,
+            shirt: c(90, 80, 70),
+            pants: c(60, 55, 50),
+            hair: c(180, 180, 175),
+            skin: c(205, 155, 120),
+            accent: c(200, 150, 80),
+            hat: 2,
         },
         Npc {
             name: "Baltasar",
@@ -153,8 +209,12 @@ pub fn make_npcs() -> Vec<Npc> {
             line: "Sou apenas um viajante. Mas um viajante que nunca perdeu uma partida.",
             pos: Vector2::new(1750.0, 1050.0),
             location: None,
-            shirt: c(60, 80, 90), pants: c(45, 50, 55), hair: c(35, 35, 40),
-            skin: c(190, 145, 110), accent: c(200, 180, 100), hat: 1,
+            shirt: c(60, 80, 90),
+            pants: c(45, 50, 55),
+            hair: c(35, 35, 40),
+            skin: c(190, 145, 110),
+            accent: c(200, 180, 100),
+            hat: 1,
         },
     ]
 }
@@ -288,6 +348,26 @@ fn first_png_in(dir: &Path) -> Option<PathBuf> {
     files.into_iter().next()
 }
 
+// Um design por NPC. Cada pasta em assets/npcs/ guarda as animacoes do
+// personagem; usamos somente a primeira imagem dela (1.png).
+const NPC_SPRITES: [(&str, &str); 15] = [
+    ("Bento", "npc_chef"),
+    ("Marta", "npc_artesao"),
+    ("Iolanda", "npc_velhinha"),
+    ("Anselmo", "npc_cidadao"),
+    ("Rui", "npc_mercador"),
+    ("Clara", "npc_mulher_cidade"),
+    ("Yasmin", "npc_bruxo"),
+    ("Oldro", "npc_mestre"),
+    ("Gael", "npc_barqueiro"),
+    ("Nino", "npc_crianca"),
+    ("Helena", "npc_guarda"),
+    ("Tobias", "npc_campones"),
+    ("Livia", "npc_medica"),
+    ("Simao", "npc_ferreiro"),
+    ("Baltasar", "npc_viajante"),
+];
+
 fn sprite_sources() -> Vec<(String, PathBuf)> {
     for base in ["assets/npcs", "../game/assets/npcs", "../assets/npcs"] {
         let dir = Path::new(base);
@@ -297,32 +377,11 @@ fn sprite_sources() -> Vec<(String, PathBuf)> {
 
         let mut out: Vec<(String, PathBuf)> = Vec::new();
 
-        if let Ok(entries) = std::fs::read_dir(dir) {
-            for entry in entries.flatten() {
-                let p = entry.path();
-
-                if p.is_dir() {
-                    if let Some(first) = first_png_in(&p) {
-                        let name = p
-                            .file_name()
-                            .and_then(|s| s.to_str())
-                            .unwrap_or("")
-                            .to_string();
-                        out.push((name, first));
-                    }
-                } else if p.is_file() && is_png(&p) {
-                    // compatibilidade: PNG solto direto em assets/npcs
-                    let name = p
-                        .file_stem()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or("")
-                        .to_string();
-                    out.push((name, p));
-                }
+        for (npc, folder) in NPC_SPRITES.iter() {
+            if let Some(first) = first_png_in(&dir.join(folder)) {
+                out.push((npc.to_string(), first));
             }
         }
-
-        out.sort_by(|a, b| natural_cmp(&a.0, &b.0));
 
         if !out.is_empty() {
             return out;
@@ -361,9 +420,7 @@ pub fn load_sprites(
                 exact = Some(si);
                 break;
             }
-            if loose.is_none()
-                && (s.starts_with(&format!("{}_", target)) || s.contains(&target))
-            {
+            if loose.is_none() && (s.starts_with(&format!("{}_", target)) || s.contains(&target)) {
                 loose = Some(si);
             }
         }
