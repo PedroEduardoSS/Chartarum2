@@ -29,6 +29,7 @@ impl Player {
                 for base in bases.iter() {
                     let path = format!("{}/{}_{:02}.png", base, dir, frame);
                     if let Ok(t) = rl.load_texture(thread, &path) {
+                        t.set_texture_filter(thread, TextureFilter::TEXTURE_FILTER_POINT);
                         found = Some(t);
                         break;
                     }

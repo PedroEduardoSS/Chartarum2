@@ -452,6 +452,7 @@ pub fn load_sprites(
         }
         if let Some(path) = sources[next].1.to_str() {
             if let Ok(tex) = rl.load_texture(thread, path) {
+                tex.set_texture_filter(thread, TextureFilter::TEXTURE_FILTER_POINT);
                 let w = tex.width as f32;
                 let h = tex.height as f32;
                 out[i] = Some(NpcSprite { tex, w, h });
@@ -531,7 +532,20 @@ pub fn draw(
     highlight: bool,
     time: f32,
 ) {
-    d.draw_circle(sx as i32, sy as i32 + 2, 16.0, Color::new(0, 0, 0, 70));
+    d.draw_rectangle(
+        (sx - 18.0) as i32,
+        sy as i32,
+        36,
+        8,
+        Color::new(0, 0, 0, 70),
+    );
+    d.draw_rectangle(
+        (sx - 13.0) as i32,
+        sy as i32 + 8,
+        26,
+        3,
+        Color::new(0, 0, 0, 40),
+    );
 
     if let Some(s) = sprite {
         let target_h = 76.0f32;
@@ -601,14 +615,21 @@ pub fn draw(
             (sy - 122.0 + bob) as i32,
             tw + 12,
             22,
-            Color::new(20, 18, 14, 220),
+            Color::new(14, 38, 34, 235),
+        );
+        d.draw_rectangle_lines(
+            sx as i32 - tw / 2 - 6,
+            (sy - 122.0 + bob) as i32,
+            tw + 12,
+            22,
+            Color::new(120, 232, 180, 255),
         );
         d.draw_text(
             n.name,
             sx as i32 - tw / 2,
             (sy - 118.0 + bob) as i32,
             16,
-            Color::new(240, 225, 190, 255),
+            Color::new(255, 238, 176, 255),
         );
     }
 }
