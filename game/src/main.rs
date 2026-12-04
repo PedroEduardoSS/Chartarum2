@@ -772,14 +772,6 @@ impl Game {
                 Color::new(245, 230, 190, 255),
             );
         }
-
-        d.draw_text(
-            "12 lugares entraveis | 15 NPCs | minimapa no canto",
-            20,
-            696,
-            14,
-            rgb(210, 215, 190),
-        );
     }
 
     fn draw_minimap(&self, d: &mut impl RaylibDraw) {

@@ -45,16 +45,104 @@ impl Special {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum UnitKind {
+    Cavaleiro,
+    Barbaro,
+    Paladino,
+    Ladino,
+    Feiticeiro,
+    Mago,
+    Arqueiro,
+    Trabuco,
+}
+
+impl UnitKind {
+    /// Categoria 1 (corpo a corpo) usa valores impares; categoria 2
+    /// (combate a distancia) usa valores pares. Assim as duas fileiras
+    /// recebem valores equilibrados.
+    pub fn for_value(value: i32) -> UnitKind {
+        if value.rem_euclid(2) == 1 {
+            match (value / 2).rem_euclid(4) {
+                0 => UnitKind::Cavaleiro,
+                1 => UnitKind::Barbaro,
+                2 => UnitKind::Paladino,
+                _ => UnitKind::Ladino,
+            }
+        } else {
+            match (value / 2 - 1).rem_euclid(4) {
+                0 => UnitKind::Feiticeiro,
+                1 => UnitKind::Mago,
+                2 => UnitKind::Arqueiro,
+                _ => UnitKind::Trabuco,
+            }
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            UnitKind::Cavaleiro => "CAVALEIRO",
+            UnitKind::Barbaro => "BARBARO",
+            UnitKind::Paladino => "PALADINO",
+            UnitKind::Ladino => "LADINO",
+            UnitKind::Feiticeiro => "FEITICEIRO",
+            UnitKind::Mago => "MAGO",
+            UnitKind::Arqueiro => "ARQUEIRO",
+            UnitKind::Trabuco => "TRABUCO",
+        }
+    }
+
+    pub fn category(self) -> u8 {
+        match self {
+            UnitKind::Cavaleiro | UnitKind::Barbaro | UnitKind::Paladino | UnitKind::Ladino => 1,
+            _ => 2,
+        }
+    }
+
+    /// Fileira 0 = corpo a corpo; fileira 1 = distancia.
+    pub fn row(self) -> usize {
+        (self.category() - 1) as usize
+    }
+
+    pub fn color(self) -> Color {
+        if self.category() == 1 {
+            Color::new(158, 70, 52, 255)
+        } else {
+            Color::new(58, 96, 150, 255)
+        }
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct Card {
     pub value: i32,
     pub special: Option<Special>,
+    pub kind: Option<UnitKind>,
+}
+
+impl Card {
+    pub fn unit(value: i32) -> Card {
+        Card {
+            value,
+            special: None,
+            kind: Some(UnitKind::for_value(value)),
+        }
+    }
+
+    pub fn special(special: Special) -> Card {
+        Card {
+            value: 0,
+            special: Some(special),
+            kind: None,
+        }
+    }
 }
 
 #[derive(Clone, Copy)]
 pub struct Played {
     pub value: i32,
     pub special: Option<Special>,
+    pub kind: Option<UnitKind>,
 }
 
 pub struct Rng {
@@ -106,10 +194,7 @@ impl Rng {
 fn make_deck(rng: &mut Rng) -> Vec<Card> {
     let mut deck = Vec::with_capacity(25);
     for _ in 0..17 {
-        deck.push(Card {
-            value: rng.range(1, 15),
-            special: None,
-        });
+        deck.push(Card::unit(rng.range(1, 15)));
     }
     let specials = [
         Special::DrawTwo,
@@ -118,10 +203,7 @@ fn make_deck(rng: &mut Rng) -> Vec<Card> {
         Special::DoubleRow,
     ];
     for i in 0..8 {
-        deck.push(Card {
-            value: 0,
-            special: Some(specials[i % 4]),
-        });
+        deck.push(Card::special(specials[i % 4]));
     }
     rng.shuffle(&mut deck);
     deck
@@ -331,16 +413,6 @@ fn draw_button(d: &mut impl RaylibDraw, r: Rectangle, label: &str, hover: bool, 
     );
 }
 
-fn tier_color(v: i32) -> Color {
-    if v <= 5 {
-        Color::new(86, 122, 160, 255)
-    } else if v <= 10 {
-        Color::new(80, 140, 90, 255)
-    } else {
-        Color::new(172, 84, 66, 255)
-    }
-}
-
 impl CardGame {
     pub fn new(opponent_name: &str, seed: u64) -> CardGame {
         let mut rng = Rng::new(seed);
@@ -354,7 +426,10 @@ impl CardGame {
             round: 1,
             turn_player: true,
             selected: None,
-            message: format!("{} aceitou o duelo. Voce comeca!", opponent_name),
+            message: format!(
+                "{} aceitou o duelo. Corpo a corpo: fileira 1. Distancia: fileira 2.",
+                opponent_name
+            ),
             phase: Phase::Playing,
             paused: false,
             opponent_name: opponent_name.to_string(),
@@ -461,8 +536,7 @@ impl CardGame {
                 match self.ai_choose() {
                     Action::Pass => self.ai_pass(),
                     Action::Play(h, r) => {
-                        if h < self.opp.hand.len() {
-                            self.play_for(false, h, r);
+                        if h < self.opp.hand.len() && self.play_for(false, h, r) {
                             self.post_ai_action();
                         } else {
                             self.ai_pass();
@@ -475,9 +549,9 @@ impl CardGame {
         None
     }
 
-    fn play_for(&mut self, is_player: bool, hand_idx: usize, row: usize) {
+    fn play_for(&mut self, is_player: bool, hand_idx: usize, row: usize) -> bool {
         if row > 1 {
-            return;
+            return false;
         }
 
         let side = if is_player {
@@ -486,7 +560,14 @@ impl CardGame {
             &mut self.opp
         };
         if hand_idx >= side.hand.len() {
-            return;
+            return false;
+        }
+
+        let card = side.hand[hand_idx];
+        if let Some(kind) = card.kind {
+            if kind.row() != row {
+                return false;
+            }
         }
 
         let card = side.hand.remove(hand_idx);
@@ -498,6 +579,7 @@ impl CardGame {
         side.rows[row].push(Played {
             value: v,
             special: card.special,
+            kind: card.kind,
         });
 
         match card.special {
@@ -555,15 +637,34 @@ impl CardGame {
             }
             None => {}
         }
+
+        true
     }
 
     fn player_play(&mut self, hand_idx: usize, row: usize) {
         if self.phase != Phase::Playing || !self.turn_player || self.player.passed {
             return;
         }
-        self.play_for(true, hand_idx, row);
-        self.selected = None;
-        self.post_player_action();
+
+        let card = self.player.hand.get(hand_idx).copied();
+        if let Some(card) = card {
+            if let Some(kind) = card.kind {
+                if kind.row() != row {
+                    self.message = format!(
+                        "{} e de categoria {}, so pode ir na fileira {}.",
+                        kind.name(),
+                        kind.category(),
+                        kind.row() + 1
+                    );
+                    return;
+                }
+            }
+        }
+
+        if self.play_for(true, hand_idx, row) {
+            self.selected = None;
+            self.post_player_action();
+        }
     }
 
     fn player_pass(&mut self) {
@@ -785,7 +886,10 @@ impl CardGame {
             }
         }
         if let Some((idx, _)) = best {
-            return Action::Play(idx, balance_row);
+            let row = self.opp.hand[idx]
+                .kind
+                .map_or(balance_row, |kind| kind.row());
+            return Action::Play(idx, row);
         }
 
         if let Some(idx) = self
@@ -797,7 +901,17 @@ impl CardGame {
             return Action::Play(idx, balance_row);
         }
 
-        Action::Play(0, balance_row)
+        for (i, c) in self.opp.hand.iter().enumerate() {
+            if let Some(kind) = c.kind {
+                return Action::Play(i, kind.row());
+            }
+        }
+
+        if self.opp.hand.is_empty() {
+            Action::Pass
+        } else {
+            Action::Play(0, balance_row)
+        }
     }
 
     pub fn draw(&self, d: &mut impl RaylibDraw, mouse: Vector2) {
@@ -958,8 +1072,18 @@ impl CardGame {
                 );
                 let highlight =
                     is_player && self.turn_player && !self.player.passed && self.selected.is_some();
-                let border = if highlight {
+                let valid_row = match self.selected {
+                    Some(i) if is_player => self
+                        .player
+                        .hand
+                        .get(i)
+                        .map_or(true, |c| c.kind.map_or(true, |k| k.row() == r)),
+                    _ => true,
+                };
+                let border = if highlight && valid_row {
                     Color::new(240, 200, 90, 220)
+                } else if highlight {
+                    Color::new(70, 80, 70, 110)
                 } else {
                     Color::new(90, 120, 90, 120)
                 };
@@ -971,14 +1095,30 @@ impl CardGame {
                     border,
                 );
 
+                let cat_color = if r == 0 {
+                    UnitKind::Cavaleiro.color()
+                } else {
+                    UnitKind::Feiticeiro.color()
+                };
+                d.draw_rectangle(rr.x as i32, rr.y as i32, 4, rr.height as i32, cat_color);
+
                 let side_ref = if is_player { &self.player } else { &self.opp };
                 let force: i32 = side_ref.rows[r].iter().map(|c| c.value).sum();
                 d.draw_text(
                     &format!("{}", force),
-                    (rr.x + 8.0) as i32,
+                    (rr.x + 10.0) as i32,
                     (rr.y + 6.0) as i32,
                     16,
                     Color::new(220, 220, 180, 160),
+                );
+
+                let tag = if r == 0 { "CORPO A CORPO" } else { "DISTANCIA" };
+                d.draw_text(
+                    tag,
+                    (rr.x + rr.width - 8.0 - text_width(tag, 10) as f32) as i32,
+                    (rr.y + 7.0) as i32,
+                    10,
+                    Color::new(220, 220, 190, 120),
                 );
 
                 let cards = &side_ref.rows[r];
@@ -1000,7 +1140,7 @@ impl CardGame {
         } else if self.player.passed {
             "VOCE PASSOU - AGUARDANDO O ADVERSARIO".to_string()
         } else if self.turn_player {
-            "SUA VEZ - ESCOLHA UMA CARTA E UMA FILEIRA".to_string()
+            "SUA VEZ - ESCOLHA UMA CARTA E A FILEIRA CERTA".to_string()
         } else {
             "VEZ DO ADVERSARIO...".to_string()
         };
@@ -1031,9 +1171,10 @@ impl CardGame {
             }
         }
         if n == 0 {
-            d.draw_text(
+            draw_centered(
+                d,
                 "Sua mao esta vazia. Passe a rodada.",
-                320,
+                760,
                 580,
                 20,
                 Color::new(200, 200, 180, 220),
@@ -1051,14 +1192,6 @@ impl CardGame {
             );
         }
 
-        // Footer
-        d.draw_text(
-            "1-7: selecionar   Q/A: fileira   P: passar   ESC: pausar",
-            20,
-            700,
-            14,
-            Color::new(160, 175, 155, 200),
-        );
         if self.player.passed {
             d.draw_rectangle(1070, 660, 200, 44, Color::new(44, 40, 34, 255));
             d.draw_rectangle_lines(1070, 660, 200, 44, Color::new(90, 84, 70, 255));
@@ -1197,8 +1330,9 @@ fn draw_played(d: &mut impl RaylibDraw, r: Rectangle, card: Played) {
     let border = Color::new(30, 24, 18, 255);
     match card.special {
         None => {
+            let kind = card.kind.unwrap_or_else(|| UnitKind::for_value(card.value));
             let bg = Color::new(226, 212, 180, 255);
-            let accent = tier_color(card.value);
+            let accent = kind.color();
             d.draw_rectangle(
                 r.x as i32 + 3,
                 r.y as i32 + 4,
@@ -1219,9 +1353,17 @@ fn draw_played(d: &mut impl RaylibDraw, r: Rectangle, card: Played) {
                 d,
                 &format!("{}", card.value),
                 (r.x + r.width / 2.0) as i32,
-                (r.y + 22.0) as i32,
-                26,
+                (r.y + 16.0) as i32,
+                22,
                 Color::new(50, 40, 30, 255),
+            );
+            draw_centered(
+                d,
+                kind.name(),
+                (r.x + r.width / 2.0) as i32,
+                (r.y + 46.0) as i32,
+                8,
+                Color::new(60, 48, 36, 255),
             );
         }
         Some(sp) => {
@@ -1262,9 +1404,19 @@ fn draw_played(d: &mut impl RaylibDraw, r: Rectangle, card: Played) {
 }
 
 fn draw_hand_card(d: &mut impl RaylibDraw, r: Rectangle, card: Card, selected: bool, hover: bool) {
+    let kind = card.kind.or_else(|| {
+        if card.special.is_none() {
+            Some(UnitKind::for_value(card.value))
+        } else {
+            None
+        }
+    });
     let (bg, accent) = match card.special {
         Some(sp) => (Color::new(34, 30, 26, 255), sp.color()),
-        None => (Color::new(232, 220, 190, 255), tier_color(card.value)),
+        None => (
+            Color::new(232, 220, 190, 255),
+            kind.map_or(Color::new(120, 110, 90, 255), |k| k.color()),
+        ),
     };
 
     d.draw_rectangle(
@@ -1304,21 +1456,23 @@ fn draw_hand_card(d: &mut impl RaylibDraw, r: Rectangle, card: Card, selected: b
     match card.special {
         None => {
             let v = format!("{}", card.value);
+            if let Some(kind) = kind {
+                draw_centered(
+                    d,
+                    kind.name(),
+                    (r.x + r.width / 2.0) as i32,
+                    (r.y + 22.0) as i32,
+                    10,
+                    Color::new(60, 48, 36, 255),
+                );
+            }
             draw_centered(
                 d,
                 &v,
                 (r.x + r.width / 2.0) as i32,
                 (r.y + 36.0) as i32,
-                40,
+                36,
                 Color::new(50, 40, 30, 255),
-            );
-            draw_centered(
-                d,
-                "FORCA",
-                (r.x + r.width / 2.0) as i32,
-                (r.y + 86.0) as i32,
-                12,
-                Color::new(90, 76, 60, 255),
             );
         }
         Some(sp) => {
@@ -1370,13 +1524,11 @@ mod tests {
         g.player.rows[0].push(Played {
             value: 5,
             special: None,
+            kind: Some(UnitKind::for_value(5)),
         });
         g.player.hand.clear();
-        g.player.hand.push(Card {
-            value: 0,
-            special: Some(Special::BuffRow),
-        });
-        g.play_for(true, 0, 0);
+        g.player.hand.push(Card::special(Special::BuffRow));
+        assert!(g.play_for(true, 0, 0));
         let units: Vec<i32> = g.player.rows[0]
             .iter()
             .filter(|c| c.special.is_none())
@@ -1385,21 +1537,19 @@ mod tests {
         assert_eq!(units, vec![6]);
 
         g.player.rows[0].push(Played {
-            value: 4,
+            value: 7,
             special: None,
+            kind: Some(UnitKind::for_value(7)),
         });
         g.player.hand.clear();
-        g.player.hand.push(Card {
-            value: 0,
-            special: Some(Special::DoubleRow),
-        });
-        g.play_for(true, 0, 0);
+        g.player.hand.push(Card::special(Special::DoubleRow));
+        assert!(g.play_for(true, 0, 0));
         let units: Vec<i32> = g.player.rows[0]
             .iter()
             .filter(|c| c.special.is_none())
             .map(|c| c.value)
             .collect();
-        assert_eq!(units, vec![12, 8]);
+        assert_eq!(units, vec![12, 14]);
     }
 
     #[test]
@@ -1408,18 +1558,57 @@ mod tests {
         g.opp.rows[1].push(Played {
             value: 14,
             special: None,
+            kind: Some(UnitKind::for_value(14)),
         });
         g.opp.rows[0].push(Played {
             value: 9,
             special: None,
+            kind: Some(UnitKind::for_value(9)),
         });
         g.player.hand.clear();
-        g.player.hand.push(Card {
-            value: 0,
-            special: Some(Special::Destroy),
-        });
-        g.play_for(true, 0, 0);
+        g.player.hand.push(Card::special(Special::Destroy));
+        assert!(g.play_for(true, 0, 0));
         assert_eq!(g.opp.rows[1].len(), 0);
         assert_eq!(g.opp.total(), 9);
+    }
+
+    #[test]
+    fn numeric_cards_follow_their_category() {
+        let mut rng = Rng::new(11);
+        let deck = make_deck(&mut rng);
+        for c in deck.iter().filter(|c| c.special.is_none()) {
+            let kind = c.kind.expect("carta numerica tem categoria");
+            let expected = if c.value % 2 == 1 { 1 } else { 2 };
+            assert_eq!(kind.category(), expected);
+            assert_eq!(kind.row(), (expected - 1) as usize);
+        }
+    }
+
+    #[test]
+    fn melee_and_ranged_only_play_in_their_row() {
+        let mut g = CardGame::new("Teste", 5);
+        g.player.rows[0].clear();
+        g.player.rows[1].clear();
+
+        g.player.hand.clear();
+        g.player.hand.push(Card::unit(5));
+        assert!(!g.play_for(true, 0, 1));
+        assert_eq!(g.player.hand.len(), 1);
+        assert!(g.play_for(true, 0, 0));
+
+        g.player.hand.clear();
+        g.player.hand.push(Card::unit(6));
+        assert!(!g.play_for(true, 0, 0));
+        assert_eq!(g.player.hand.len(), 1);
+        assert!(g.play_for(true, 0, 1));
+    }
+
+    #[test]
+    fn specials_play_in_any_row() {
+        let mut g = CardGame::new("Teste", 6);
+        g.player.hand.clear();
+        g.player.hand.push(Card::special(Special::DrawTwo));
+        assert!(g.play_for(true, 0, 1));
+        assert_eq!(g.player.rows[1].len(), 1);
     }
 }
